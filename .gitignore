@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyc
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Editors / IDEs
+.idea/
+.vscode/
+
+# Local wheel downloads and archives (large binaries)
+*.whl
+*.whl.*
+wheels/
+*.tar.gz
+*.tmp
+
+# Generated experiment artifacts (datasets, checkpoints, reports)
+results/*
+!results/.gitkeep
+
+# Raw datasets (photos can be large; keep them local)
+data/
