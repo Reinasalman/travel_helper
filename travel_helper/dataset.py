@@ -10,9 +10,9 @@ Two data sources are supported:
   collected. Each of the eight items is painted as one cell of a 4x2 grid, and
   the cell colour uniquely identifies the item, giving both the histogram
   baseline and the CNN a learnable signal.
-* ``csv``   -- a manifest with one row per photo: the image path plus the eight
-  binary presence labels. This is the format the future phone-photo capture step
-  will write to.
+* ``csv``   -- a manifest with one row per photo: the image path, the eight
+  binary presence labels and the shooting conditions, as written by
+  :mod:`travel_helper.shotlist`.
 
 Images cross module boundaries as ``uint8`` arrays shaped ``(H, W, 3)`` (RGB).
 :class:`PackedClothesDataset` additionally returns CHW ``float32`` tensors in
@@ -27,7 +27,7 @@ from typing import Sequence
 import numpy as np
 import pandas as pd
 import torch
-from PIL import Image
+from PIL import Image, ImageOps
 from torch.utils.data import Dataset
 
 #: The packing list is fixed and ordered. The column order of every label vector
@@ -62,6 +62,8 @@ _GRID_COLS: int = 4
 def load_image(path: str | Path, image_size: int) -> np.ndarray:
     """Load a photo as a square ``(image_size, image_size, 3)`` uint8 RGB array."""
     with Image.open(path) as image:
+        # Phones store portrait photos sideways plus a rotation tag.
+        image = ImageOps.exif_transpose(image)
         image = image.convert("RGB").resize((image_size, image_size), Image.BILINEAR)
         # ``np.array`` (not ``np.asarray``) forces a writable copy so the array
         # can later be wrapped by ``torch.from_numpy`` without a warning.
@@ -137,13 +139,17 @@ def generate_smoke_data(
     num_samples: int = 120,
     image_size: int = 32,
     seed: int = 0,
+    num_kits: int = 8,
 ) -> Path:
     """Write a synthetic smoke dataset and return the manifest path.
+
+    Consecutive images share a ``kit_id`` and every third one is tagged
+    ``flat``, so the kit split and the group scores can be exercised.
 
     Layout::
 
         <root>/images/0000.png ...
-        <root>/index.csv        # image_path + the 8 label columns
+        <root>/index.csv        # image_path, the 8 labels, kit_id, arrangement
     """
     root = Path(root)
     images_dir = root / "images"
@@ -158,6 +164,8 @@ def generate_smoke_data(
         Image.fromarray(image).save(root / relative)
         row: dict = {"image_path": relative.as_posix()}
         row.update({name: int(flag) for name, flag in zip(CLASS_NAMES, present)})
+        row["kit_id"] = f"kit{index * num_kits // num_samples + 1}"
+        row["arrangement"] = "flat" if index % 3 == 0 else "overlap"
         rows.append(row)
 
     manifest_path = root / "index.csv"
@@ -176,6 +184,8 @@ def load_manifest(csv_path: str | Path) -> pd.DataFrame:
     missing = [column for column in required if column not in frame.columns]
     if missing:
         raise ValueError(f"manifest {csv_path} is missing columns: {missing}")
+    if not frame[list(CLASS_NAMES)].isin([0, 1]).all().all():
+        raise ValueError(f"manifest {csv_path} has labels other than 0 and 1")
     return frame
 
 
@@ -236,6 +246,11 @@ class PackedClothesDataset(Dataset):
     @property
     def image_size(self) -> int:
         return self._image_size
+
+    @property
+    def frame(self) -> pd.DataFrame:
+        """Copy of the manifest, in the same order as the photos."""
+        return self._frame.copy()
 
     @property
     def labels(self) -> np.ndarray:

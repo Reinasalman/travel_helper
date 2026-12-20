@@ -22,9 +22,16 @@ wheels/
 *.tar.gz
 *.tmp
 
-# Generated experiment artifacts (datasets, checkpoints, reports)
+# Generated artifacts: keep result tables and figures, not data or checkpoints
 results/*
 !results/.gitkeep
+!results/*.json
+!results/*.csv
+!results/figures/
+results/smoke_results_errors_*.csv
 
-# Raw datasets (photos can be large; keep them local)
-data/
+# Photos stay local; the shot list with labels and split is versioned
+data/*
+!data/photos/
+data/photos/*
+!data/photos/index.csv

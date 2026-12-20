@@ -4,7 +4,7 @@ Usage
 -----
 Inspect a real photo::
 
-    python demo/app.py --checkpoint results/checkpoints/packed_cnn_s0.pt --image photo.jpg
+    python demo/app.py --checkpoint results/checkpoints/cnn_s0.pt --image photo.jpg
 
 Fall back to a synthetic photo (no image argument)::
 
@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+import time
 from pathlib import Path
 
 import numpy as np
@@ -27,51 +28,62 @@ import numpy as np
 # package: make the repository root importable.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from travel_helper.dataset import CLASS_NAMES, NUM_ITEMS, load_image, make_smoke_sample
-from travel_helper.detector import PackedClothesCNN
+from travel_helper.dataset import CLASS_NAMES, load_image, make_smoke_sample
+from travel_helper.detector import ClothingDetector
 
 
-def parse_items(text: str | None) -> np.ndarray:
-    """Build a 0/1 packing list from a comma-separated item selection."""
+def parse_items(text: str | None) -> list[str]:
+    """Read a comma-separated packing list; every item when omitted."""
     if text is None:
-        return np.ones(NUM_ITEMS, dtype=np.int64)
+        return list(CLASS_NAMES)
     requested = {token.strip() for token in text.split(",") if token.strip()}
     unknown = requested - set(CLASS_NAMES)
     if unknown:
         raise ValueError(f"unknown items {sorted(unknown)}; valid: {list(CLASS_NAMES)}")
-    return np.array([1 if name in requested else 0 for name in CLASS_NAMES], dtype=np.int64)
+    return [name for name in CLASS_NAMES if name in requested]
+
+
+def missing_items(packing_list: list[str], present: np.ndarray) -> list[str]:
+    """Items on the list that were not detected."""
+    detected = {name for name, flag in zip(CLASS_NAMES, present) if flag}
+    return [name for name in packing_list if name not in detected]
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Predict missing packing-list items.")
-    parser.add_argument("--checkpoint", required=True, help="path to a PackedClothesCNN checkpoint")
+    parser.add_argument("--checkpoint", required=True, help="path to a saved detector")
     parser.add_argument("--image", help="photo to inspect; a synthetic one is used if omitted")
     parser.add_argument("--items", help="comma-separated packing list (default: all items)")
     parser.add_argument("--device", default=None, help="'cpu' or 'cuda' (default: auto)")
     args = parser.parse_args(argv)
 
-    detector = PackedClothesCNN.load(args.checkpoint, device=args.device)
     packing_list = parse_items(args.items)
+    detector = ClothingDetector.load(args.checkpoint, device=args.device)
 
+    truth = None
     if args.image:
         image = load_image(args.image, detector.image_size)
         source = args.image
     else:
-        image, _ = make_smoke_sample(seed=0, image_size=detector.image_size)
+        image, truth = make_smoke_sample(seed=0, image_size=detector.image_size)
         source = "synthetic sample (seed=0)"
 
-    probabilities = detector.predict_proba(image[None])[0]      # (C,)
-    present = (probabilities >= detector.thresholds).astype(np.int64)
-    missing = [
-        name
-        for name, expected, is_present in zip(CLASS_NAMES, packing_list, present)
-        if expected and not is_present
-    ]
+    start = time.perf_counter()
+    scores = detector.predict_proba(image[None])[0]
+    elapsed_ms = 1000 * (time.perf_counter() - start)
+    present = scores >= detector.thresholds
+    missing = missing_items(packing_list, present)
 
     print(f"Image: {source}")
-    print("Packing list:", ", ".join(n for n, on in zip(CLASS_NAMES, packing_list) if on))
-    print("Predicted present:", ", ".join(n for n, p in zip(CLASS_NAMES, present) if p) or "(none)")
-    print("Missing:", ", ".join(missing) if missing else "(none)")
+    print(f"{'item':<10} {'score':>6} {'needed':>7}  result")
+    for name, score, threshold, found in zip(CLASS_NAMES, scores, detector.thresholds, present):
+        if name in packing_list:
+            result = "present" if found else "MISSING"
+            print(f"{name:<10} {score:>6.2f} {threshold:>7.2f}  {result}")
+    print("Missing:", ", ".join(missing) if missing else "nothing")
+    if truth is not None:
+        print("Correct answer:", ", ".join(missing_items(packing_list, truth)) or "nothing")
+    print(f"({elapsed_ms:.0f} ms)")
     return 0
 
 

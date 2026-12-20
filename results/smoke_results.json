@@ -1,0 +1,2060 @@
+{
+  "config": {
+    "seed": 0,
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "dataset": {
+      "mode": "smoke",
+      "root": "results/smoke_data",
+      "num_samples": 120,
+      "image_size": 32,
+      "split": {
+        "val_kits": 2,
+        "test_kits": 2
+      }
+    },
+    "models": [
+      {
+        "name": "color_histogram",
+        "bins": 8,
+        "hsv_bins": 8,
+        "C": 1.0
+      },
+      {
+        "name": "packed_cnn",
+        "backbone": "small_cnn",
+        "epochs": 6,
+        "lr": 0.01,
+        "weight_decay": 0.0,
+        "batch_size": 16
+      }
+    ],
+    "eval": {
+      "metric": "balanced_accuracy"
+    },
+    "output": "results/smoke_results.json"
+  },
+  "dataset": {
+    "num_samples": 120,
+    "image_size": 32,
+    "items": [
+      "t_shirt",
+      "trousers",
+      "shorts",
+      "sweater",
+      "jacket",
+      "socks",
+      "underwear",
+      "shoes"
+    ],
+    "class_counts": [
+      61,
+      62,
+      58,
+      59,
+      56,
+      63,
+      67,
+      67
+    ],
+    "split_sizes": {
+      "train": 60,
+      "val": 30,
+      "test": 30
+    }
+  },
+  "training": {
+    "color_histogram": [
+      {
+        "seed": 0,
+        "photos": 60,
+        "thresholds": [
+          0.44999999999999996,
+          0.44999999999999996,
+          0.44999999999999996,
+          0.44999999999999996,
+          0.49999999999999994,
+          0.49999999999999994,
+          0.49999999999999994,
+          0.5499999999999999
+        ],
+        "history": []
+      },
+      {
+        "seed": 1,
+        "photos": 60,
+        "thresholds": [
+          0.44999999999999996,
+          0.44999999999999996,
+          0.44999999999999996,
+          0.44999999999999996,
+          0.49999999999999994,
+          0.49999999999999994,
+          0.49999999999999994,
+          0.5499999999999999
+        ],
+        "history": []
+      },
+      {
+        "seed": 2,
+        "photos": 60,
+        "thresholds": [
+          0.44999999999999996,
+          0.44999999999999996,
+          0.44999999999999996,
+          0.44999999999999996,
+          0.49999999999999994,
+          0.49999999999999994,
+          0.49999999999999994,
+          0.5499999999999999
+        ],
+        "history": []
+      }
+    ],
+    "packed_cnn": [
+      {
+        "seed": 0,
+        "photos": 60,
+        "thresholds": [
+          0.39999999999999997,
+          0.2,
+          0.3,
+          0.49999999999999994,
+          0.3,
+          0.15,
+          0.6,
+          0.6
+        ],
+        "history": [
+          {
+            "epoch": 1,
+            "phase": "all",
+            "train_loss": 0.6511094649632772,
+            "val_loss": 0.67562468846639,
+            "best": true
+          },
+          {
+            "epoch": 2,
+            "phase": "all",
+            "train_loss": 0.5269537905852,
+            "val_loss": 0.6416807691256206,
+            "best": true
+          },
+          {
+            "epoch": 3,
+            "phase": "all",
+            "train_loss": 0.47761239210764567,
+            "val_loss": 0.6470162312189738,
+            "best": false
+          },
+          {
+            "epoch": 4,
+            "phase": "all",
+            "train_loss": 0.4233413318792979,
+            "val_loss": 0.5996578653653463,
+            "best": true
+          },
+          {
+            "epoch": 5,
+            "phase": "all",
+            "train_loss": 0.37117506861686705,
+            "val_loss": 0.5822949051856995,
+            "best": true
+          },
+          {
+            "epoch": 6,
+            "phase": "all",
+            "train_loss": 0.3366377433141073,
+            "val_loss": 0.508003811041514,
+            "best": true
+          }
+        ]
+      },
+      {
+        "seed": 1,
+        "photos": 60,
+        "thresholds": [
+          0.44999999999999996,
+          0.44999999999999996,
+          0.39999999999999997,
+          0.44999999999999996,
+          0.39999999999999997,
+          0.35,
+          0.44999999999999996,
+          0.44999999999999996
+        ],
+        "history": [
+          {
+            "epoch": 1,
+            "phase": "all",
+            "train_loss": 0.6374611179033915,
+            "val_loss": 0.6775261878967285,
+            "best": true
+          },
+          {
+            "epoch": 2,
+            "phase": "all",
+            "train_loss": 0.5141590893268585,
+            "val_loss": 0.6504756053288777,
+            "best": true
+          },
+          {
+            "epoch": 3,
+            "phase": "all",
+            "train_loss": 0.460852720340093,
+            "val_loss": 0.6734876950581868,
+            "best": false
+          },
+          {
+            "epoch": 4,
+            "phase": "all",
+            "train_loss": 0.40759542187054953,
+            "val_loss": 0.7271557291348775,
+            "best": false
+          },
+          {
+            "epoch": 5,
+            "phase": "all",
+            "train_loss": 0.362402214606603,
+            "val_loss": 0.718632185459137,
+            "best": false
+          },
+          {
+            "epoch": 6,
+            "phase": "all",
+            "train_loss": 0.3108871877193451,
+            "val_loss": 0.7023969848950704,
+            "best": false
+          }
+        ]
+      },
+      {
+        "seed": 2,
+        "photos": 60,
+        "thresholds": [
+          0.39999999999999997,
+          0.05,
+          0.25,
+          0.39999999999999997,
+          0.2,
+          0.15,
+          0.6,
+          0.65
+        ],
+        "history": [
+          {
+            "epoch": 1,
+            "phase": "all",
+            "train_loss": 0.6448835055033366,
+            "val_loss": 0.6806623975435893,
+            "best": true
+          },
+          {
+            "epoch": 2,
+            "phase": "all",
+            "train_loss": 0.5274980505307515,
+            "val_loss": 0.6926845431327819,
+            "best": false
+          },
+          {
+            "epoch": 3,
+            "phase": "all",
+            "train_loss": 0.44806260069211323,
+            "val_loss": 0.7321155110994975,
+            "best": false
+          },
+          {
+            "epoch": 4,
+            "phase": "all",
+            "train_loss": 0.39955142537752786,
+            "val_loss": 0.7181159853935242,
+            "best": false
+          },
+          {
+            "epoch": 5,
+            "phase": "all",
+            "train_loss": 0.35243696173032124,
+            "val_loss": 0.7434125264485677,
+            "best": false
+          },
+          {
+            "epoch": 6,
+            "phase": "all",
+            "train_loss": 0.31166897614796957,
+            "val_loss": 0.6260663866996765,
+            "best": true
+          }
+        ]
+      }
+    ]
+  },
+  "validation": {
+    "photos": 30,
+    "always_missing": {
+      "macro_precision": 0.4791666666666667,
+      "macro_recall": 1.0,
+      "macro_f1": 0.6437385783450638,
+      "macro_false_missing_rate": 1.0,
+      "macro_balanced_accuracy": 0.5,
+      "micro_precision": 0.4791666666666667,
+      "micro_recall": 1.0,
+      "micro_f1": 0.647887323943662,
+      "micro_false_missing_rate": 1.0,
+      "micro_balanced_accuracy": 0.5
+    },
+    "results": {
+      "color_histogram": {
+        "seeds": [
+          {
+            "seed": 0,
+            "metrics": {
+              "macro_precision": 0.9232052669552671,
+              "macro_recall": 0.80617930884475,
+              "macro_f1": 0.8516319850997269,
+              "macro_false_missing_rate": 0.06365143982694292,
+              "macro_balanced_accuracy": 0.8712639345089035,
+              "micro_precision": 0.92,
+              "micro_recall": 0.8,
+              "micro_f1": 0.8558139534883721,
+              "micro_false_missing_rate": 0.064,
+              "micro_balanced_accuracy": 0.868
+            },
+            "per_item": {
+              "t_shirt": {
+                "precision": 0.8181818181818182,
+                "recall": 0.6,
+                "f1": 0.6923076923076923,
+                "false_missing_rate": 0.13333333333333333,
+                "balanced_accuracy": 0.7333333333333334,
+                "tp": 9,
+                "fp": 2,
+                "fn": 6
+              },
+              "trousers": {
+                "precision": 1.0,
+                "recall": 0.5555555555555556,
+                "f1": 0.7142857142857143,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.7777777777777778,
+                "tp": 10,
+                "fp": 0,
+                "fn": 8
+              },
+              "shorts": {
+                "precision": 1.0,
+                "recall": 0.8181818181818182,
+                "f1": 0.9,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.9090909090909092,
+                "tp": 9,
+                "fp": 0,
+                "fn": 2
+              },
+              "sweater": {
+                "precision": 0.8888888888888888,
+                "recall": 0.7272727272727273,
+                "f1": 0.7999999999999999,
+                "false_missing_rate": 0.05263157894736842,
+                "balanced_accuracy": 0.8373205741626795,
+                "tp": 8,
+                "fp": 1,
+                "fn": 3
+              },
+              "jacket": {
+                "precision": 0.8125,
+                "recall": 0.9285714285714286,
+                "f1": 0.8666666666666666,
+                "false_missing_rate": 0.1875,
+                "balanced_accuracy": 0.8705357142857143,
+                "tp": 13,
+                "fp": 3,
+                "fn": 1
+              },
+              "socks": {
+                "precision": 1.0,
+                "recall": 0.9375,
+                "f1": 0.967741935483871,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.96875,
+                "tp": 15,
+                "fp": 0,
+                "fn": 1
+              },
+              "underwear": {
+                "precision": 0.9375,
+                "recall": 0.8823529411764706,
+                "f1": 0.9090909090909091,
+                "false_missing_rate": 0.07692307692307693,
+                "balanced_accuracy": 0.9027149321266968,
+                "tp": 15,
+                "fp": 1,
+                "fn": 2
+              },
+              "shoes": {
+                "precision": 0.9285714285714286,
+                "recall": 1.0,
+                "f1": 0.962962962962963,
+                "false_missing_rate": 0.058823529411764705,
+                "balanced_accuracy": 0.9705882352941176,
+                "tp": 13,
+                "fp": 1,
+                "fn": 0
+              }
+            },
+            "groups": {
+              "kit_id": {
+                "kit4": {
+                  "photos": 15,
+                  "precision": 0.8936170212765957,
+                  "recall": 0.7636363636363637,
+                  "f1": 0.8235294117647058,
+                  "false_missing_rate": 0.07692307692307693,
+                  "balanced_accuracy": 0.8433566433566434
+                },
+                "kit7": {
+                  "photos": 15,
+                  "precision": 0.9433962264150944,
+                  "recall": 0.8333333333333334,
+                  "f1": 0.8849557522123894,
+                  "false_missing_rate": 0.05,
+                  "balanced_accuracy": 0.8916666666666667
+                }
+              },
+              "arrangement": {
+                "flat": {
+                  "photos": 10,
+                  "precision": 0.8823529411764706,
+                  "recall": 0.7894736842105263,
+                  "f1": 0.8333333333333334,
+                  "false_missing_rate": 0.09523809523809523,
+                  "balanced_accuracy": 0.8471177944862156
+                },
+                "overlap": {
+                  "photos": 20,
+                  "precision": 0.9393939393939394,
+                  "recall": 0.8051948051948052,
+                  "f1": 0.8671328671328671,
+                  "false_missing_rate": 0.04819277108433735,
+                  "balanced_accuracy": 0.878501017055234
+                }
+              }
+            }
+          },
+          {
+            "seed": 1,
+            "metrics": {
+              "macro_precision": 0.9232052669552671,
+              "macro_recall": 0.80617930884475,
+              "macro_f1": 0.8516319850997269,
+              "macro_false_missing_rate": 0.06365143982694292,
+              "macro_balanced_accuracy": 0.8712639345089035,
+              "micro_precision": 0.92,
+              "micro_recall": 0.8,
+              "micro_f1": 0.8558139534883721,
+              "micro_false_missing_rate": 0.064,
+              "micro_balanced_accuracy": 0.868
+            },
+            "per_item": {
+              "t_shirt": {
+                "precision": 0.8181818181818182,
+                "recall": 0.6,
+                "f1": 0.6923076923076923,
+                "false_missing_rate": 0.13333333333333333,
+                "balanced_accuracy": 0.7333333333333334,
+                "tp": 9,
+                "fp": 2,
+                "fn": 6
+              },
+              "trousers": {
+                "precision": 1.0,
+                "recall": 0.5555555555555556,
+                "f1": 0.7142857142857143,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.7777777777777778,
+                "tp": 10,
+                "fp": 0,
+                "fn": 8
+              },
+              "shorts": {
+                "precision": 1.0,
+                "recall": 0.8181818181818182,
+                "f1": 0.9,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.9090909090909092,
+                "tp": 9,
+                "fp": 0,
+                "fn": 2
+              },
+              "sweater": {
+                "precision": 0.8888888888888888,
+                "recall": 0.7272727272727273,
+                "f1": 0.7999999999999999,
+                "false_missing_rate": 0.05263157894736842,
+                "balanced_accuracy": 0.8373205741626795,
+                "tp": 8,
+                "fp": 1,
+                "fn": 3
+              },
+              "jacket": {
+                "precision": 0.8125,
+                "recall": 0.9285714285714286,
+                "f1": 0.8666666666666666,
+                "false_missing_rate": 0.1875,
+                "balanced_accuracy": 0.8705357142857143,
+                "tp": 13,
+                "fp": 3,
+                "fn": 1
+              },
+              "socks": {
+                "precision": 1.0,
+                "recall": 0.9375,
+                "f1": 0.967741935483871,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.96875,
+                "tp": 15,
+                "fp": 0,
+                "fn": 1
+              },
+              "underwear": {
+                "precision": 0.9375,
+                "recall": 0.8823529411764706,
+                "f1": 0.9090909090909091,
+                "false_missing_rate": 0.07692307692307693,
+                "balanced_accuracy": 0.9027149321266968,
+                "tp": 15,
+                "fp": 1,
+                "fn": 2
+              },
+              "shoes": {
+                "precision": 0.9285714285714286,
+                "recall": 1.0,
+                "f1": 0.962962962962963,
+                "false_missing_rate": 0.058823529411764705,
+                "balanced_accuracy": 0.9705882352941176,
+                "tp": 13,
+                "fp": 1,
+                "fn": 0
+              }
+            },
+            "groups": {
+              "kit_id": {
+                "kit4": {
+                  "photos": 15,
+                  "precision": 0.8936170212765957,
+                  "recall": 0.7636363636363637,
+                  "f1": 0.8235294117647058,
+                  "false_missing_rate": 0.07692307692307693,
+                  "balanced_accuracy": 0.8433566433566434
+                },
+                "kit7": {
+                  "photos": 15,
+                  "precision": 0.9433962264150944,
+                  "recall": 0.8333333333333334,
+                  "f1": 0.8849557522123894,
+                  "false_missing_rate": 0.05,
+                  "balanced_accuracy": 0.8916666666666667
+                }
+              },
+              "arrangement": {
+                "flat": {
+                  "photos": 10,
+                  "precision": 0.8823529411764706,
+                  "recall": 0.7894736842105263,
+                  "f1": 0.8333333333333334,
+                  "false_missing_rate": 0.09523809523809523,
+                  "balanced_accuracy": 0.8471177944862156
+                },
+                "overlap": {
+                  "photos": 20,
+                  "precision": 0.9393939393939394,
+                  "recall": 0.8051948051948052,
+                  "f1": 0.8671328671328671,
+                  "false_missing_rate": 0.04819277108433735,
+                  "balanced_accuracy": 0.878501017055234
+                }
+              }
+            }
+          },
+          {
+            "seed": 2,
+            "metrics": {
+              "macro_precision": 0.9232052669552671,
+              "macro_recall": 0.80617930884475,
+              "macro_f1": 0.8516319850997269,
+              "macro_false_missing_rate": 0.06365143982694292,
+              "macro_balanced_accuracy": 0.8712639345089035,
+              "micro_precision": 0.92,
+              "micro_recall": 0.8,
+              "micro_f1": 0.8558139534883721,
+              "micro_false_missing_rate": 0.064,
+              "micro_balanced_accuracy": 0.868
+            },
+            "per_item": {
+              "t_shirt": {
+                "precision": 0.8181818181818182,
+                "recall": 0.6,
+                "f1": 0.6923076923076923,
+                "false_missing_rate": 0.13333333333333333,
+                "balanced_accuracy": 0.7333333333333334,
+                "tp": 9,
+                "fp": 2,
+                "fn": 6
+              },
+              "trousers": {
+                "precision": 1.0,
+                "recall": 0.5555555555555556,
+                "f1": 0.7142857142857143,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.7777777777777778,
+                "tp": 10,
+                "fp": 0,
+                "fn": 8
+              },
+              "shorts": {
+                "precision": 1.0,
+                "recall": 0.8181818181818182,
+                "f1": 0.9,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.9090909090909092,
+                "tp": 9,
+                "fp": 0,
+                "fn": 2
+              },
+              "sweater": {
+                "precision": 0.8888888888888888,
+                "recall": 0.7272727272727273,
+                "f1": 0.7999999999999999,
+                "false_missing_rate": 0.05263157894736842,
+                "balanced_accuracy": 0.8373205741626795,
+                "tp": 8,
+                "fp": 1,
+                "fn": 3
+              },
+              "jacket": {
+                "precision": 0.8125,
+                "recall": 0.9285714285714286,
+                "f1": 0.8666666666666666,
+                "false_missing_rate": 0.1875,
+                "balanced_accuracy": 0.8705357142857143,
+                "tp": 13,
+                "fp": 3,
+                "fn": 1
+              },
+              "socks": {
+                "precision": 1.0,
+                "recall": 0.9375,
+                "f1": 0.967741935483871,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.96875,
+                "tp": 15,
+                "fp": 0,
+                "fn": 1
+              },
+              "underwear": {
+                "precision": 0.9375,
+                "recall": 0.8823529411764706,
+                "f1": 0.9090909090909091,
+                "false_missing_rate": 0.07692307692307693,
+                "balanced_accuracy": 0.9027149321266968,
+                "tp": 15,
+                "fp": 1,
+                "fn": 2
+              },
+              "shoes": {
+                "precision": 0.9285714285714286,
+                "recall": 1.0,
+                "f1": 0.962962962962963,
+                "false_missing_rate": 0.058823529411764705,
+                "balanced_accuracy": 0.9705882352941176,
+                "tp": 13,
+                "fp": 1,
+                "fn": 0
+              }
+            },
+            "groups": {
+              "kit_id": {
+                "kit4": {
+                  "photos": 15,
+                  "precision": 0.8936170212765957,
+                  "recall": 0.7636363636363637,
+                  "f1": 0.8235294117647058,
+                  "false_missing_rate": 0.07692307692307693,
+                  "balanced_accuracy": 0.8433566433566434
+                },
+                "kit7": {
+                  "photos": 15,
+                  "precision": 0.9433962264150944,
+                  "recall": 0.8333333333333334,
+                  "f1": 0.8849557522123894,
+                  "false_missing_rate": 0.05,
+                  "balanced_accuracy": 0.8916666666666667
+                }
+              },
+              "arrangement": {
+                "flat": {
+                  "photos": 10,
+                  "precision": 0.8823529411764706,
+                  "recall": 0.7894736842105263,
+                  "f1": 0.8333333333333334,
+                  "false_missing_rate": 0.09523809523809523,
+                  "balanced_accuracy": 0.8471177944862156
+                },
+                "overlap": {
+                  "photos": 20,
+                  "precision": 0.9393939393939394,
+                  "recall": 0.8051948051948052,
+                  "f1": 0.8671328671328671,
+                  "false_missing_rate": 0.04819277108433735,
+                  "balanced_accuracy": 0.878501017055234
+                }
+              }
+            }
+          }
+        ],
+        "mean": {
+          "macro_precision": 0.9232052669552671,
+          "macro_recall": 0.80617930884475,
+          "macro_f1": 0.8516319850997269,
+          "macro_false_missing_rate": 0.06365143982694292,
+          "macro_balanced_accuracy": 0.8712639345089035,
+          "micro_precision": 0.92,
+          "micro_recall": 0.8000000000000002,
+          "micro_f1": 0.8558139534883721,
+          "micro_false_missing_rate": 0.064,
+          "micro_balanced_accuracy": 0.868
+        },
+        "std": {
+          "macro_precision": 0.0,
+          "macro_recall": 0.0,
+          "macro_f1": 0.0,
+          "macro_false_missing_rate": 0.0,
+          "macro_balanced_accuracy": 0.0,
+          "micro_precision": 0.0,
+          "micro_recall": 1.1102230246251565e-16,
+          "micro_f1": 0.0,
+          "micro_false_missing_rate": 0.0,
+          "micro_balanced_accuracy": 0.0
+        }
+      },
+      "packed_cnn": {
+        "seeds": [
+          {
+            "seed": 0,
+            "metrics": {
+              "macro_precision": 0.94375,
+              "macro_recall": 0.9275021853146853,
+              "macro_f1": 0.9286118522111731,
+              "macro_false_missing_rate": 0.0661764705882353,
+              "macro_balanced_accuracy": 0.9306628573632251,
+              "micro_precision": 0.9230769230769231,
+              "micro_recall": 0.9391304347826087,
+              "micro_f1": 0.9310344827586207,
+              "micro_false_missing_rate": 0.072,
+              "micro_balanced_accuracy": 0.9335652173913043
+            },
+            "per_item": {
+              "t_shirt": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 1.0,
+                "tp": 15,
+                "fp": 0,
+                "fn": 0
+              },
+              "trousers": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 1.0,
+                "tp": 18,
+                "fp": 0,
+                "fn": 0
+              },
+              "shorts": {
+                "precision": 1.0,
+                "recall": 0.9090909090909091,
+                "f1": 0.9523809523809523,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.9545454545454546,
+                "tp": 10,
+                "fp": 0,
+                "fn": 1
+              },
+              "sweater": {
+                "precision": 1.0,
+                "recall": 0.7272727272727273,
+                "f1": 0.8421052631578948,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.8636363636363636,
+                "tp": 8,
+                "fp": 0,
+                "fn": 3
+              },
+              "jacket": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 1.0,
+                "tp": 14,
+                "fp": 0,
+                "fn": 0
+              },
+              "socks": {
+                "precision": 1.0,
+                "recall": 0.9375,
+                "f1": 0.967741935483871,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.96875,
+                "tp": 15,
+                "fp": 0,
+                "fn": 1
+              },
+              "underwear": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 1.0,
+                "tp": 17,
+                "fp": 0,
+                "fn": 0
+              },
+              "shoes": {
+                "precision": 0.55,
+                "recall": 0.8461538461538461,
+                "f1": 0.6666666666666667,
+                "false_missing_rate": 0.5294117647058824,
+                "balanced_accuracy": 0.658371040723982,
+                "tp": 11,
+                "fp": 9,
+                "fn": 2
+              }
+            },
+            "groups": {
+              "kit_id": {
+                "kit4": {
+                  "photos": 15,
+                  "precision": 0.9433962264150944,
+                  "recall": 0.9090909090909091,
+                  "f1": 0.9259259259259259,
+                  "false_missing_rate": 0.046153846153846156,
+                  "balanced_accuracy": 0.9314685314685315
+                },
+                "kit7": {
+                  "photos": 15,
+                  "precision": 0.90625,
+                  "recall": 0.9666666666666667,
+                  "f1": 0.9354838709677419,
+                  "false_missing_rate": 0.1,
+                  "balanced_accuracy": 0.9333333333333333
+                }
+              },
+              "arrangement": {
+                "flat": {
+                  "photos": 10,
+                  "precision": 0.8536585365853658,
+                  "recall": 0.9210526315789473,
+                  "f1": 0.8860759493670886,
+                  "false_missing_rate": 0.14285714285714285,
+                  "balanced_accuracy": 0.8890977443609023
+                },
+                "overlap": {
+                  "photos": 20,
+                  "precision": 0.9605263157894737,
+                  "recall": 0.948051948051948,
+                  "f1": 0.954248366013072,
+                  "false_missing_rate": 0.03614457831325301,
+                  "balanced_accuracy": 0.9559536848693475
+                }
+              }
+            }
+          },
+          {
+            "seed": 1,
+            "metrics": {
+              "macro_precision": 0.7401785714285715,
+              "macro_recall": 0.6501129997453527,
+              "macro_f1": 0.6799963924963925,
+              "macro_false_missing_rate": 0.12766109986504723,
+              "macro_balanced_accuracy": 0.7612259499401528,
+              "micro_precision": 0.8333333333333334,
+              "micro_recall": 0.6521739130434783,
+              "micro_f1": 0.7317073170731707,
+              "micro_false_missing_rate": 0.12,
+              "micro_balanced_accuracy": 0.7660869565217392
+            },
+            "per_item": {
+              "t_shirt": {
+                "precision": 0.7,
+                "recall": 0.9333333333333333,
+                "f1": 0.8,
+                "false_missing_rate": 0.4,
+                "balanced_accuracy": 0.7666666666666666,
+                "tp": 14,
+                "fp": 6,
+                "fn": 1
+              },
+              "trousers": {
+                "precision": 0.9,
+                "recall": 0.5,
+                "f1": 0.6428571428571429,
+                "false_missing_rate": 0.08333333333333333,
+                "balanced_accuracy": 0.7083333333333334,
+                "tp": 9,
+                "fp": 1,
+                "fn": 9
+              },
+              "shorts": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 1.0,
+                "tp": 11,
+                "fp": 0,
+                "fn": 0
+              },
+              "sweater": {
+                "precision": 0.7142857142857143,
+                "recall": 0.45454545454545453,
+                "f1": 0.5555555555555556,
+                "false_missing_rate": 0.10526315789473684,
+                "balanced_accuracy": 0.6746411483253589,
+                "tp": 5,
+                "fp": 2,
+                "fn": 6
+              },
+              "jacket": {
+                "precision": 0.8571428571428571,
+                "recall": 0.8571428571428571,
+                "f1": 0.8571428571428571,
+                "false_missing_rate": 0.125,
+                "balanced_accuracy": 0.8660714285714286,
+                "tp": 12,
+                "fp": 2,
+                "fn": 2
+              },
+              "socks": {
+                "precision": 1.0,
+                "recall": 0.75,
+                "f1": 0.8571428571428571,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.875,
+                "tp": 12,
+                "fp": 0,
+                "fn": 4
+              },
+              "underwear": {
+                "precision": 0.75,
+                "recall": 0.7058823529411765,
+                "f1": 0.7272727272727272,
+                "false_missing_rate": 0.3076923076923077,
+                "balanced_accuracy": 0.6990950226244345,
+                "tp": 12,
+                "fp": 4,
+                "fn": 5
+              },
+              "shoes": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "tp": 0,
+                "fp": 0,
+                "fn": 13
+              }
+            },
+            "groups": {
+              "kit_id": {
+                "kit4": {
+                  "photos": 15,
+                  "precision": 0.813953488372093,
+                  "recall": 0.6363636363636364,
+                  "f1": 0.7142857142857143,
+                  "false_missing_rate": 0.12307692307692308,
+                  "balanced_accuracy": 0.7566433566433566
+                },
+                "kit7": {
+                  "photos": 15,
+                  "precision": 0.851063829787234,
+                  "recall": 0.6666666666666666,
+                  "f1": 0.7476635514018691,
+                  "false_missing_rate": 0.11666666666666667,
+                  "balanced_accuracy": 0.7749999999999999
+                }
+              },
+              "arrangement": {
+                "flat": {
+                  "photos": 10,
+                  "precision": 0.7878787878787878,
+                  "recall": 0.6842105263157895,
+                  "f1": 0.7323943661971831,
+                  "false_missing_rate": 0.16666666666666666,
+                  "balanced_accuracy": 0.7587719298245613
+                },
+                "overlap": {
+                  "photos": 20,
+                  "precision": 0.8596491228070176,
+                  "recall": 0.6363636363636364,
+                  "f1": 0.7313432835820896,
+                  "false_missing_rate": 0.0963855421686747,
+                  "balanced_accuracy": 0.7699890470974807
+                }
+              }
+            }
+          },
+          {
+            "seed": 2,
+            "metrics": {
+              "macro_precision": 0.9241854636591479,
+              "macro_recall": 0.9606227106227107,
+              "macro_f1": 0.9358648421148421,
+              "macro_false_missing_rate": 0.09611344537815125,
+              "macro_balanced_accuracy": 0.9322546326222798,
+              "micro_precision": 0.9016393442622951,
+              "micro_recall": 0.9565217391304348,
+              "micro_f1": 0.9282700421940928,
+              "micro_false_missing_rate": 0.096,
+              "micro_balanced_accuracy": 0.9302608695652174
+            },
+            "per_item": {
+              "t_shirt": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 1.0,
+                "tp": 15,
+                "fp": 0,
+                "fn": 0
+              },
+              "trousers": {
+                "precision": 1.0,
+                "recall": 0.8333333333333334,
+                "f1": 0.9090909090909091,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.9166666666666667,
+                "tp": 15,
+                "fp": 0,
+                "fn": 3
+              },
+              "shorts": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 1.0,
+                "tp": 11,
+                "fp": 0,
+                "fn": 0
+              },
+              "sweater": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 1.0,
+                "tp": 11,
+                "fp": 0,
+                "fn": 0
+              },
+              "jacket": {
+                "precision": 1.0,
+                "recall": 0.9285714285714286,
+                "f1": 0.962962962962963,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.9642857142857143,
+                "tp": 13,
+                "fp": 0,
+                "fn": 1
+              },
+              "socks": {
+                "precision": 0.7619047619047619,
+                "recall": 1.0,
+                "f1": 0.8648648648648648,
+                "false_missing_rate": 0.35714285714285715,
+                "balanced_accuracy": 0.8214285714285714,
+                "tp": 16,
+                "fp": 5,
+                "fn": 0
+              },
+              "underwear": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 1.0,
+                "tp": 17,
+                "fp": 0,
+                "fn": 0
+              },
+              "shoes": {
+                "precision": 0.631578947368421,
+                "recall": 0.9230769230769231,
+                "f1": 0.7499999999999999,
+                "false_missing_rate": 0.4117647058823529,
+                "balanced_accuracy": 0.755656108597285,
+                "tp": 12,
+                "fp": 7,
+                "fn": 1
+              }
+            },
+            "groups": {
+              "kit_id": {
+                "kit4": {
+                  "photos": 15,
+                  "precision": 0.9454545454545454,
+                  "recall": 0.9454545454545454,
+                  "f1": 0.9454545454545454,
+                  "false_missing_rate": 0.046153846153846156,
+                  "balanced_accuracy": 0.9496503496503496
+                },
+                "kit7": {
+                  "photos": 15,
+                  "precision": 0.8656716417910447,
+                  "recall": 0.9666666666666667,
+                  "f1": 0.9133858267716536,
+                  "false_missing_rate": 0.15,
+                  "balanced_accuracy": 0.9083333333333334
+                }
+              },
+              "arrangement": {
+                "flat": {
+                  "photos": 10,
+                  "precision": 0.8181818181818182,
+                  "recall": 0.9473684210526315,
+                  "f1": 0.8780487804878049,
+                  "false_missing_rate": 0.19047619047619047,
+                  "balanced_accuracy": 0.8784461152882205
+                },
+                "overlap": {
+                  "photos": 20,
+                  "precision": 0.9487179487179487,
+                  "recall": 0.961038961038961,
+                  "f1": 0.9548387096774194,
+                  "false_missing_rate": 0.04819277108433735,
+                  "balanced_accuracy": 0.9564230949773119
+                }
+              }
+            }
+          }
+        ],
+        "mean": {
+          "macro_precision": 0.8693713450292399,
+          "macro_recall": 0.8460792985609163,
+          "macro_f1": 0.8481576956074693,
+          "macro_false_missing_rate": 0.09665033861047793,
+          "macro_balanced_accuracy": 0.8747144799752192,
+          "micro_precision": 0.8860165335575171,
+          "micro_recall": 0.8492753623188406,
+          "micro_f1": 0.8636706140086282,
+          "micro_false_missing_rate": 0.09600000000000002,
+          "micro_balanced_accuracy": 0.8766376811594202
+        },
+        "std": {
+          "macro_precision": 0.09170158971189571,
+          "macro_recall": 0.13922723632674014,
+          "macro_f1": 0.1189448593919251,
+          "macro_false_missing_rate": 0.02510386557330615,
+          "macro_balanced_accuracy": 0.08025114027957886,
+          "micro_precision": 0.03826688852218872,
+          "micro_recall": 0.13955249990968954,
+          "micro_f1": 0.09331896676262358,
+          "micro_false_missing_rate": 0.019595917942265426,
+          "micro_balanced_accuracy": 0.07818280594042074
+        }
+      }
+    }
+  },
+  "test": {
+    "photos": 30,
+    "always_missing": {
+      "macro_precision": 0.5291666666666667,
+      "macro_recall": 1.0,
+      "macro_f1": 0.6862208786446834,
+      "macro_false_missing_rate": 1.0,
+      "macro_balanced_accuracy": 0.5,
+      "micro_precision": 0.5291666666666667,
+      "micro_recall": 1.0,
+      "micro_f1": 0.6920980926430518,
+      "micro_false_missing_rate": 1.0,
+      "micro_balanced_accuracy": 0.5
+    },
+    "results": {
+      "color_histogram": {
+        "seeds": [
+          {
+            "seed": 0,
+            "metrics": {
+              "macro_precision": 0.8508513931888544,
+              "macro_recall": 0.8377783400809717,
+              "macro_f1": 0.8218599176146718,
+              "macro_false_missing_rate": 0.1569327731092437,
+              "macro_balanced_accuracy": 0.840422783485864,
+              "micro_precision": 0.8387096774193549,
+              "micro_recall": 0.8188976377952756,
+              "micro_f1": 0.8286852589641435,
+              "micro_false_missing_rate": 0.17699115044247787,
+              "micro_balanced_accuracy": 0.8209532436763988
+            },
+            "per_item": {
+              "t_shirt": {
+                "precision": 1.0,
+                "recall": 0.7368421052631579,
+                "f1": 0.8484848484848484,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.868421052631579,
+                "tp": 14,
+                "fp": 0,
+                "fn": 5
+              },
+              "trousers": {
+                "precision": 0.9,
+                "recall": 0.6923076923076923,
+                "f1": 0.7826086956521738,
+                "false_missing_rate": 0.058823529411764705,
+                "balanced_accuracy": 0.8167420814479638,
+                "tp": 9,
+                "fp": 1,
+                "fn": 4
+              },
+              "shorts": {
+                "precision": 0.9,
+                "recall": 0.45,
+                "f1": 0.6,
+                "false_missing_rate": 0.1,
+                "balanced_accuracy": 0.6749999999999999,
+                "tp": 9,
+                "fp": 1,
+                "fn": 11
+              },
+              "sweater": {
+                "precision": 1.0,
+                "recall": 0.9,
+                "f1": 0.9473684210526316,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.95,
+                "tp": 18,
+                "fp": 0,
+                "fn": 2
+              },
+              "jacket": {
+                "precision": 0.8421052631578947,
+                "recall": 1.0,
+                "f1": 0.9142857142857143,
+                "false_missing_rate": 0.21428571428571427,
+                "balanced_accuracy": 0.8928571428571429,
+                "tp": 16,
+                "fp": 3,
+                "fn": 0
+              },
+              "socks": {
+                "precision": 0.75,
+                "recall": 0.9230769230769231,
+                "f1": 0.8275862068965517,
+                "false_missing_rate": 0.23529411764705882,
+                "balanced_accuracy": 0.8438914027149321,
+                "tp": 12,
+                "fp": 4,
+                "fn": 1
+              },
+              "underwear": {
+                "precision": 0.7647058823529411,
+                "recall": 1.0,
+                "f1": 0.8666666666666666,
+                "false_missing_rate": 0.23529411764705882,
+                "balanced_accuracy": 0.8823529411764706,
+                "tp": 13,
+                "fp": 4,
+                "fn": 0
+              },
+              "shoes": {
+                "precision": 0.65,
+                "recall": 1.0,
+                "f1": 0.787878787878788,
+                "false_missing_rate": 0.4117647058823529,
+                "balanced_accuracy": 0.7941176470588236,
+                "tp": 13,
+                "fp": 7,
+                "fn": 0
+              }
+            },
+            "groups": {
+              "kit_id": {
+                "kit3": {
+                  "photos": 15,
+                  "precision": 0.7966101694915254,
+                  "recall": 0.7966101694915254,
+                  "f1": 0.7966101694915254,
+                  "false_missing_rate": 0.19672131147540983,
+                  "balanced_accuracy": 0.7999444290080578
+                },
+                "kit5": {
+                  "photos": 15,
+                  "precision": 0.8769230769230769,
+                  "recall": 0.8382352941176471,
+                  "f1": 0.8571428571428571,
+                  "false_missing_rate": 0.15384615384615385,
+                  "balanced_accuracy": 0.8421945701357467
+                }
+              },
+              "arrangement": {
+                "flat": {
+                  "photos": 10,
+                  "precision": 0.8627450980392157,
+                  "recall": 0.8979591836734694,
+                  "f1": 0.88,
+                  "false_missing_rate": 0.22580645161290322,
+                  "balanced_accuracy": 0.8360763660302831
+                },
+                "overlap": {
+                  "photos": 20,
+                  "precision": 0.821917808219178,
+                  "recall": 0.7692307692307693,
+                  "f1": 0.7947019867549668,
+                  "false_missing_rate": 0.15853658536585366,
+                  "balanced_accuracy": 0.8053470919324578
+                }
+              }
+            }
+          },
+          {
+            "seed": 1,
+            "metrics": {
+              "macro_precision": 0.8508513931888544,
+              "macro_recall": 0.8377783400809717,
+              "macro_f1": 0.8218599176146718,
+              "macro_false_missing_rate": 0.1569327731092437,
+              "macro_balanced_accuracy": 0.840422783485864,
+              "micro_precision": 0.8387096774193549,
+              "micro_recall": 0.8188976377952756,
+              "micro_f1": 0.8286852589641435,
+              "micro_false_missing_rate": 0.17699115044247787,
+              "micro_balanced_accuracy": 0.8209532436763988
+            },
+            "per_item": {
+              "t_shirt": {
+                "precision": 1.0,
+                "recall": 0.7368421052631579,
+                "f1": 0.8484848484848484,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.868421052631579,
+                "tp": 14,
+                "fp": 0,
+                "fn": 5
+              },
+              "trousers": {
+                "precision": 0.9,
+                "recall": 0.6923076923076923,
+                "f1": 0.7826086956521738,
+                "false_missing_rate": 0.058823529411764705,
+                "balanced_accuracy": 0.8167420814479638,
+                "tp": 9,
+                "fp": 1,
+                "fn": 4
+              },
+              "shorts": {
+                "precision": 0.9,
+                "recall": 0.45,
+                "f1": 0.6,
+                "false_missing_rate": 0.1,
+                "balanced_accuracy": 0.6749999999999999,
+                "tp": 9,
+                "fp": 1,
+                "fn": 11
+              },
+              "sweater": {
+                "precision": 1.0,
+                "recall": 0.9,
+                "f1": 0.9473684210526316,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.95,
+                "tp": 18,
+                "fp": 0,
+                "fn": 2
+              },
+              "jacket": {
+                "precision": 0.8421052631578947,
+                "recall": 1.0,
+                "f1": 0.9142857142857143,
+                "false_missing_rate": 0.21428571428571427,
+                "balanced_accuracy": 0.8928571428571429,
+                "tp": 16,
+                "fp": 3,
+                "fn": 0
+              },
+              "socks": {
+                "precision": 0.75,
+                "recall": 0.9230769230769231,
+                "f1": 0.8275862068965517,
+                "false_missing_rate": 0.23529411764705882,
+                "balanced_accuracy": 0.8438914027149321,
+                "tp": 12,
+                "fp": 4,
+                "fn": 1
+              },
+              "underwear": {
+                "precision": 0.7647058823529411,
+                "recall": 1.0,
+                "f1": 0.8666666666666666,
+                "false_missing_rate": 0.23529411764705882,
+                "balanced_accuracy": 0.8823529411764706,
+                "tp": 13,
+                "fp": 4,
+                "fn": 0
+              },
+              "shoes": {
+                "precision": 0.65,
+                "recall": 1.0,
+                "f1": 0.787878787878788,
+                "false_missing_rate": 0.4117647058823529,
+                "balanced_accuracy": 0.7941176470588236,
+                "tp": 13,
+                "fp": 7,
+                "fn": 0
+              }
+            },
+            "groups": {
+              "kit_id": {
+                "kit3": {
+                  "photos": 15,
+                  "precision": 0.7966101694915254,
+                  "recall": 0.7966101694915254,
+                  "f1": 0.7966101694915254,
+                  "false_missing_rate": 0.19672131147540983,
+                  "balanced_accuracy": 0.7999444290080578
+                },
+                "kit5": {
+                  "photos": 15,
+                  "precision": 0.8769230769230769,
+                  "recall": 0.8382352941176471,
+                  "f1": 0.8571428571428571,
+                  "false_missing_rate": 0.15384615384615385,
+                  "balanced_accuracy": 0.8421945701357467
+                }
+              },
+              "arrangement": {
+                "flat": {
+                  "photos": 10,
+                  "precision": 0.8627450980392157,
+                  "recall": 0.8979591836734694,
+                  "f1": 0.88,
+                  "false_missing_rate": 0.22580645161290322,
+                  "balanced_accuracy": 0.8360763660302831
+                },
+                "overlap": {
+                  "photos": 20,
+                  "precision": 0.821917808219178,
+                  "recall": 0.7692307692307693,
+                  "f1": 0.7947019867549668,
+                  "false_missing_rate": 0.15853658536585366,
+                  "balanced_accuracy": 0.8053470919324578
+                }
+              }
+            }
+          },
+          {
+            "seed": 2,
+            "metrics": {
+              "macro_precision": 0.8508513931888544,
+              "macro_recall": 0.8377783400809717,
+              "macro_f1": 0.8218599176146718,
+              "macro_false_missing_rate": 0.1569327731092437,
+              "macro_balanced_accuracy": 0.840422783485864,
+              "micro_precision": 0.8387096774193549,
+              "micro_recall": 0.8188976377952756,
+              "micro_f1": 0.8286852589641435,
+              "micro_false_missing_rate": 0.17699115044247787,
+              "micro_balanced_accuracy": 0.8209532436763988
+            },
+            "per_item": {
+              "t_shirt": {
+                "precision": 1.0,
+                "recall": 0.7368421052631579,
+                "f1": 0.8484848484848484,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.868421052631579,
+                "tp": 14,
+                "fp": 0,
+                "fn": 5
+              },
+              "trousers": {
+                "precision": 0.9,
+                "recall": 0.6923076923076923,
+                "f1": 0.7826086956521738,
+                "false_missing_rate": 0.058823529411764705,
+                "balanced_accuracy": 0.8167420814479638,
+                "tp": 9,
+                "fp": 1,
+                "fn": 4
+              },
+              "shorts": {
+                "precision": 0.9,
+                "recall": 0.45,
+                "f1": 0.6,
+                "false_missing_rate": 0.1,
+                "balanced_accuracy": 0.6749999999999999,
+                "tp": 9,
+                "fp": 1,
+                "fn": 11
+              },
+              "sweater": {
+                "precision": 1.0,
+                "recall": 0.9,
+                "f1": 0.9473684210526316,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.95,
+                "tp": 18,
+                "fp": 0,
+                "fn": 2
+              },
+              "jacket": {
+                "precision": 0.8421052631578947,
+                "recall": 1.0,
+                "f1": 0.9142857142857143,
+                "false_missing_rate": 0.21428571428571427,
+                "balanced_accuracy": 0.8928571428571429,
+                "tp": 16,
+                "fp": 3,
+                "fn": 0
+              },
+              "socks": {
+                "precision": 0.75,
+                "recall": 0.9230769230769231,
+                "f1": 0.8275862068965517,
+                "false_missing_rate": 0.23529411764705882,
+                "balanced_accuracy": 0.8438914027149321,
+                "tp": 12,
+                "fp": 4,
+                "fn": 1
+              },
+              "underwear": {
+                "precision": 0.7647058823529411,
+                "recall": 1.0,
+                "f1": 0.8666666666666666,
+                "false_missing_rate": 0.23529411764705882,
+                "balanced_accuracy": 0.8823529411764706,
+                "tp": 13,
+                "fp": 4,
+                "fn": 0
+              },
+              "shoes": {
+                "precision": 0.65,
+                "recall": 1.0,
+                "f1": 0.787878787878788,
+                "false_missing_rate": 0.4117647058823529,
+                "balanced_accuracy": 0.7941176470588236,
+                "tp": 13,
+                "fp": 7,
+                "fn": 0
+              }
+            },
+            "groups": {
+              "kit_id": {
+                "kit3": {
+                  "photos": 15,
+                  "precision": 0.7966101694915254,
+                  "recall": 0.7966101694915254,
+                  "f1": 0.7966101694915254,
+                  "false_missing_rate": 0.19672131147540983,
+                  "balanced_accuracy": 0.7999444290080578
+                },
+                "kit5": {
+                  "photos": 15,
+                  "precision": 0.8769230769230769,
+                  "recall": 0.8382352941176471,
+                  "f1": 0.8571428571428571,
+                  "false_missing_rate": 0.15384615384615385,
+                  "balanced_accuracy": 0.8421945701357467
+                }
+              },
+              "arrangement": {
+                "flat": {
+                  "photos": 10,
+                  "precision": 0.8627450980392157,
+                  "recall": 0.8979591836734694,
+                  "f1": 0.88,
+                  "false_missing_rate": 0.22580645161290322,
+                  "balanced_accuracy": 0.8360763660302831
+                },
+                "overlap": {
+                  "photos": 20,
+                  "precision": 0.821917808219178,
+                  "recall": 0.7692307692307693,
+                  "f1": 0.7947019867549668,
+                  "false_missing_rate": 0.15853658536585366,
+                  "balanced_accuracy": 0.8053470919324578
+                }
+              }
+            }
+          }
+        ],
+        "mean": {
+          "macro_precision": 0.8508513931888544,
+          "macro_recall": 0.8377783400809719,
+          "macro_f1": 0.8218599176146718,
+          "macro_false_missing_rate": 0.1569327731092437,
+          "macro_balanced_accuracy": 0.840422783485864,
+          "micro_precision": 0.8387096774193549,
+          "micro_recall": 0.8188976377952756,
+          "micro_f1": 0.8286852589641435,
+          "micro_false_missing_rate": 0.17699115044247785,
+          "micro_balanced_accuracy": 0.8209532436763988
+        },
+        "std": {
+          "macro_precision": 0.0,
+          "macro_recall": 1.1102230246251565e-16,
+          "macro_f1": 0.0,
+          "macro_false_missing_rate": 0.0,
+          "macro_balanced_accuracy": 0.0,
+          "micro_precision": 0.0,
+          "micro_recall": 0.0,
+          "micro_f1": 0.0,
+          "micro_false_missing_rate": 2.7755575615628914e-17,
+          "micro_balanced_accuracy": 0.0
+        }
+      },
+      "packed_cnn": {
+        "seeds": [
+          {
+            "seed": 0,
+            "metrics": {
+              "macro_precision": 0.9485294117647058,
+              "macro_recall": 0.8615384615384616,
+              "macro_f1": 0.8858730158730159,
+              "macro_false_missing_rate": 0.051470588235294115,
+              "macro_balanced_accuracy": 0.9050339366515837,
+              "micro_precision": 0.9385964912280702,
+              "micro_recall": 0.84251968503937,
+              "micro_f1": 0.8879668049792531,
+              "micro_false_missing_rate": 0.061946902654867256,
+              "micro_balanced_accuracy": 0.8902863911922513
+            },
+            "per_item": {
+              "t_shirt": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 1.0,
+                "tp": 19,
+                "fp": 0,
+                "fn": 0
+              },
+              "trousers": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 1.0,
+                "tp": 13,
+                "fp": 0,
+                "fn": 0
+              },
+              "shorts": {
+                "precision": 1.0,
+                "recall": 0.8,
+                "f1": 0.888888888888889,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.9,
+                "tp": 16,
+                "fp": 0,
+                "fn": 4
+              },
+              "sweater": {
+                "precision": 1.0,
+                "recall": 0.4,
+                "f1": 0.5714285714285715,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.7,
+                "tp": 8,
+                "fp": 0,
+                "fn": 12
+              },
+              "jacket": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 1.0,
+                "tp": 16,
+                "fp": 0,
+                "fn": 0
+              },
+              "socks": {
+                "precision": 1.0,
+                "recall": 0.9230769230769231,
+                "f1": 0.9600000000000001,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.9615384615384616,
+                "tp": 12,
+                "fp": 0,
+                "fn": 1
+              },
+              "underwear": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 1.0,
+                "tp": 13,
+                "fp": 0,
+                "fn": 0
+              },
+              "shoes": {
+                "precision": 0.5882352941176471,
+                "recall": 0.7692307692307693,
+                "f1": 0.6666666666666667,
+                "false_missing_rate": 0.4117647058823529,
+                "balanced_accuracy": 0.6787330316742082,
+                "tp": 10,
+                "fp": 7,
+                "fn": 3
+              }
+            },
+            "groups": {
+              "kit_id": {
+                "kit3": {
+                  "photos": 15,
+                  "precision": 0.9090909090909091,
+                  "recall": 0.847457627118644,
+                  "f1": 0.8771929824561403,
+                  "false_missing_rate": 0.08196721311475409,
+                  "balanced_accuracy": 0.8827452070019449
+                },
+                "kit5": {
+                  "photos": 15,
+                  "precision": 0.9661016949152542,
+                  "recall": 0.8382352941176471,
+                  "f1": 0.8976377952755905,
+                  "false_missing_rate": 0.038461538461538464,
+                  "balanced_accuracy": 0.8998868778280543
+                }
+              },
+              "arrangement": {
+                "flat": {
+                  "photos": 10,
+                  "precision": 0.9767441860465116,
+                  "recall": 0.8571428571428571,
+                  "f1": 0.9130434782608695,
+                  "false_missing_rate": 0.03225806451612903,
+                  "balanced_accuracy": 0.9124423963133641
+                },
+                "overlap": {
+                  "photos": 20,
+                  "precision": 0.9154929577464789,
+                  "recall": 0.8333333333333334,
+                  "f1": 0.87248322147651,
+                  "false_missing_rate": 0.07317073170731707,
+                  "balanced_accuracy": 0.8800813008130082
+                }
+              }
+            }
+          },
+          {
+            "seed": 1,
+            "metrics": {
+              "macro_precision": 0.7932722431077694,
+              "macro_recall": 0.6722672064777329,
+              "macro_f1": 0.7127851941504519,
+              "macro_false_missing_rate": 0.07113254392666157,
+              "macro_balanced_accuracy": 0.8005673312755357,
+              "micro_precision": 0.9157894736842105,
+              "micro_recall": 0.6850393700787402,
+              "micro_f1": 0.7837837837837838,
+              "micro_false_missing_rate": 0.07079646017699115,
+              "micro_balanced_accuracy": 0.8071214549508745
+            },
+            "per_item": {
+              "t_shirt": {
+                "precision": 0.9473684210526315,
+                "recall": 0.9473684210526315,
+                "f1": 0.9473684210526315,
+                "false_missing_rate": 0.09090909090909091,
+                "balanced_accuracy": 0.9282296650717703,
+                "tp": 18,
+                "fp": 1,
+                "fn": 1
+              },
+              "trousers": {
+                "precision": 0.7777777777777778,
+                "recall": 0.5384615384615384,
+                "f1": 0.6363636363636364,
+                "false_missing_rate": 0.11764705882352941,
+                "balanced_accuracy": 0.7104072398190044,
+                "tp": 7,
+                "fp": 2,
+                "fn": 6
+              },
+              "shorts": {
+                "precision": 1.0,
+                "recall": 0.85,
+                "f1": 0.9189189189189189,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.925,
+                "tp": 17,
+                "fp": 0,
+                "fn": 3
+              },
+              "sweater": {
+                "precision": 0.875,
+                "recall": 0.35,
+                "f1": 0.4999999999999999,
+                "false_missing_rate": 0.1,
+                "balanced_accuracy": 0.625,
+                "tp": 7,
+                "fp": 1,
+                "fn": 13
+              },
+              "jacket": {
+                "precision": 0.8888888888888888,
+                "recall": 1.0,
+                "f1": 0.9411764705882353,
+                "false_missing_rate": 0.14285714285714285,
+                "balanced_accuracy": 0.9285714285714286,
+                "tp": 16,
+                "fp": 2,
+                "fn": 0
+              },
+              "socks": {
+                "precision": 1.0,
+                "recall": 0.7692307692307693,
+                "f1": 0.8695652173913044,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.8846153846153846,
+                "tp": 10,
+                "fp": 0,
+                "fn": 3
+              },
+              "underwear": {
+                "precision": 0.8571428571428571,
+                "recall": 0.9230769230769231,
+                "f1": 0.888888888888889,
+                "false_missing_rate": 0.11764705882352941,
+                "balanced_accuracy": 0.9027149321266968,
+                "tp": 12,
+                "fp": 2,
+                "fn": 1
+              },
+              "shoes": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "tp": 0,
+                "fp": 0,
+                "fn": 13
+              }
+            },
+            "groups": {
+              "kit_id": {
+                "kit3": {
+                  "photos": 15,
+                  "precision": 0.9130434782608695,
+                  "recall": 0.711864406779661,
+                  "f1": 0.8,
+                  "false_missing_rate": 0.06557377049180328,
+                  "balanced_accuracy": 0.8231453181439288
+                },
+                "kit5": {
+                  "photos": 15,
+                  "precision": 0.9183673469387755,
+                  "recall": 0.6617647058823529,
+                  "f1": 0.7692307692307693,
+                  "false_missing_rate": 0.07692307692307693,
+                  "balanced_accuracy": 0.792420814479638
+                }
+              },
+              "arrangement": {
+                "flat": {
+                  "photos": 10,
+                  "precision": 0.95,
+                  "recall": 0.7755102040816326,
+                  "f1": 0.8539325842696629,
+                  "false_missing_rate": 0.06451612903225806,
+                  "balanced_accuracy": 0.8554970375246873
+                },
+                "overlap": {
+                  "photos": 20,
+                  "precision": 0.8909090909090909,
+                  "recall": 0.6282051282051282,
+                  "f1": 0.7368421052631579,
+                  "false_missing_rate": 0.07317073170731707,
+                  "balanced_accuracy": 0.7775171982489055
+                }
+              }
+            }
+          },
+          {
+            "seed": 2,
+            "metrics": {
+              "macro_precision": 0.8978174603174603,
+              "macro_recall": 0.9441105769230769,
+              "macro_f1": 0.9124960468058192,
+              "macro_false_missing_rate": 0.11764705882352941,
+              "macro_balanced_accuracy": 0.9132317590497737,
+              "micro_precision": 0.8832116788321168,
+              "micro_recall": 0.952755905511811,
+              "micro_f1": 0.9166666666666666,
+              "micro_false_missing_rate": 0.1415929203539823,
+              "micro_balanced_accuracy": 0.9055814925789144
+            },
+            "per_item": {
+              "t_shirt": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 1.0,
+                "tp": 19,
+                "fp": 0,
+                "fn": 0
+              },
+              "trousers": {
+                "precision": 1.0,
+                "recall": 0.8461538461538461,
+                "f1": 0.9166666666666666,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.9230769230769231,
+                "tp": 11,
+                "fp": 0,
+                "fn": 2
+              },
+              "shorts": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 1.0,
+                "tp": 20,
+                "fp": 0,
+                "fn": 0
+              },
+              "sweater": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 1.0,
+                "tp": 20,
+                "fp": 0,
+                "fn": 0
+              },
+              "jacket": {
+                "precision": 1.0,
+                "recall": 0.9375,
+                "f1": 0.967741935483871,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.96875,
+                "tp": 15,
+                "fp": 0,
+                "fn": 1
+              },
+              "socks": {
+                "precision": 0.5714285714285714,
+                "recall": 0.9230769230769231,
+                "f1": 0.7058823529411765,
+                "false_missing_rate": 0.5294117647058824,
+                "balanced_accuracy": 0.6968325791855203,
+                "tp": 12,
+                "fp": 9,
+                "fn": 1
+              },
+              "underwear": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 1.0,
+                "tp": 13,
+                "fp": 0,
+                "fn": 0
+              },
+              "shoes": {
+                "precision": 0.6111111111111112,
+                "recall": 0.8461538461538461,
+                "f1": 0.7096774193548387,
+                "false_missing_rate": 0.4117647058823529,
+                "balanced_accuracy": 0.7171945701357467,
+                "tp": 11,
+                "fp": 7,
+                "fn": 2
+              }
+            },
+            "groups": {
+              "kit_id": {
+                "kit3": {
+                  "photos": 15,
+                  "precision": 0.8507462686567164,
+                  "recall": 0.9661016949152542,
+                  "f1": 0.9047619047619048,
+                  "false_missing_rate": 0.16393442622950818,
+                  "balanced_accuracy": 0.9010836343428731
+                },
+                "kit5": {
+                  "photos": 15,
+                  "precision": 0.9142857142857143,
+                  "recall": 0.9411764705882353,
+                  "f1": 0.927536231884058,
+                  "false_missing_rate": 0.11538461538461539,
+                  "balanced_accuracy": 0.9128959276018099
+                }
+              },
+              "arrangement": {
+                "flat": {
+                  "photos": 10,
+                  "precision": 0.9574468085106383,
+                  "recall": 0.9183673469387755,
+                  "f1": 0.9375,
+                  "false_missing_rate": 0.06451612903225806,
+                  "balanced_accuracy": 0.9269256089532587
+                },
+                "overlap": {
+                  "photos": 20,
+                  "precision": 0.8444444444444444,
+                  "recall": 0.9743589743589743,
+                  "f1": 0.9047619047619048,
+                  "false_missing_rate": 0.17073170731707318,
+                  "balanced_accuracy": 0.9018136335209507
+                }
+              }
+            }
+          }
+        ],
+        "mean": {
+          "macro_precision": 0.8798730383966452,
+          "macro_recall": 0.8259720816464237,
+          "macro_f1": 0.8370514189430956,
+          "macro_false_missing_rate": 0.0800833969951617,
+          "macro_balanced_accuracy": 0.872944342325631,
+          "micro_precision": 0.9125325479147991,
+          "micro_recall": 0.8267716535433071,
+          "micro_f1": 0.8628057518099012,
+          "micro_false_missing_rate": 0.09144542772861357,
+          "micro_balanced_accuracy": 0.8676631129073468
+        },
+        "std": {
+          "macro_precision": 0.06464105410339094,
+          "macro_recall": 0.11379346802501362,
+          "macro_f1": 0.08853913414294702,
+          "macro_false_missing_rate": 0.027747908544240488,
+          "macro_balanced_accuracy": 0.051287586993522996,
+          "micro_precision": 0.022727736874200353,
+          "micro_recall": 0.10986062748795983,
+          "micro_f1": 0.05709217160732112,
+          "micro_false_missing_rate": 0.03564320346193089,
+          "micro_balanced_accuracy": 0.04326241087977671
+        }
+      }
+    }
+  }
+}
