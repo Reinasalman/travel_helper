@@ -16,7 +16,13 @@
     {
       "name": "frozen_features",
       "label": "baseline",
-      "C": 1.0
+      "C": [
+        0.0001,
+        0.001,
+        0.01,
+        0.1,
+        1.0
+      ]
     },
     {
       "name": "packed_cnn",
@@ -37,7 +43,8 @@
       "batch_size": 16,
       "weight_decay": 0.0001,
       "augment": true,
-      "label": "cnn"
+      "label": "cnn",
+      "quarter_turns": false
     },
     {
       "name": "packed_cnn",
@@ -59,7 +66,8 @@
       "weight_decay": 0.0001,
       "augment": true,
       "label": "cnn_flat_only",
-      "train_subset": "flat"
+      "train_subset": "flat",
+      "quarter_turns": false
     },
     {
       "name": "packed_cnn",
@@ -81,12 +89,13 @@
       "weight_decay": 0.0001,
       "augment": true,
       "label": "cnn_mixed_same_size",
-      "train_subset": "mixed_same_size"
+      "train_subset": "mixed_same_size",
+      "quarter_turns": false
     }
   ],
   "eval": {
     "metric": "balanced_accuracy",
-    "shared_threshold": false
+    "shared_threshold": true
   },
   "output": "results/real.json"
 }

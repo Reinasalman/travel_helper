@@ -35,3 +35,4 @@ data/*
 !data/photos/
 data/photos/*
 !data/photos/index.csv
+!data/photos/index.test_used.txt

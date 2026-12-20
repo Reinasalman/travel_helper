@@ -4,7 +4,7 @@
 
 * **Source.** Photos of our own packed clothes, taken with our phones for this project. TODO: dates, phones.
 * **Licence and consent.** Our own photos, with no people and no personal documents in view. TODO: ask every clothes owner for their agreement and record it here.
-* **Size.** Planned: 240 photos, 8 kits of 8 items, 30 photos per kit. TODO: photos actually taken, and why this differs from the 300 in the proposal.
+* **Size.** Planned: 192 photos, 8 kits of 8 items, 24 photos per kit. TODO: photos actually taken, and why this differs from the 300 in the proposal.
 * **Labels.** One 0/1 presence label per item. A random shot list decides the items before each photo, and a second team member rechecks 30 photos. TODO: number of corrections.
 * **Known limitation.** Few garments per item and the same three backgrounds for every kit.
 

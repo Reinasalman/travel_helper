@@ -5,7 +5,7 @@ labels are known when the photo is taken, and it fixes the kit split and the
 balance of backgrounds, lights and arrangements::
 
     python -m travel_helper.shotlist plan --known-kits 6 --unseen-kits 2
-    python -m travel_helper.shotlist import --kit kit1 --folder path/to/phone/photos
+    python -m travel_helper.shotlist import --kit kit1 --light daylight --folder path/to/photos
     python -m travel_helper.shotlist check
 """
 
@@ -42,15 +42,15 @@ def make_shot_list(
     """Build the manifest of every photo to take.
 
     ``unseen_kits`` belong to the owner who never appears in training; they go
-    to the test set. Within a kit, photos are grouped by background and light to
-    limit the moving around, and one in three is laid flat.
+    to the test set. Within a kit, all daylight photos come before all lamp
+    photos, grouped by background, and one in three is laid flat.
     """
     kits = [f"kit{number}" for number in range(1, known_kits + unseen_kits + 1)]
     unseen = kits[known_kits:]
     roles = assign_kits(
         kits, val_kits=val_kits, test_kits=test_kits, seed=seed, reserved_test=unseen
     )
-    scenes = [(background, light) for background in BACKGROUNDS for light in LIGHTS]
+    scenes = [(background, light) for light in LIGHTS for background in BACKGROUNDS]
     rng = np.random.default_rng(seed)
     rows = []
     for kit in kits:
@@ -82,7 +82,8 @@ def write_shot_sheet(frame: pd.DataFrame, path: Path) -> None:
         "<style>body{font:16px sans-serif;margin:1em}table{border-collapse:collapse}"
         "td,th{border:1px solid #bbb;padding:.35em .6em;text-align:left}"
         "h2{break-before:page}</style><h1>Shot sheet</h1>"
-        "<p>Take the photos of a kit in this order. Every listed item must be "
+        "<p>Shoot every kit in daylight first, then every kit by lamp, in the order "
+        "below. If you retake a photo, delete the bad one at once. Every listed item must be "
         "recognisable from the photo alone (about a quarter visible). Nothing else in view.</p>"
     ]
     for kit, rows in frame.groupby("kit_id", sort=False):
@@ -104,25 +105,64 @@ def _taken_at(path: Path) -> str:
         return str(image.getexif().get_ifd(_EXIF_IFD).get(_DATE_TAKEN, ""))
 
 
+def write_contact_sheet(manifest: Path, kit: str) -> Path:
+    """Show every imported photo of a kit next to its labels, to catch a shift."""
+    folder = Path(manifest).parent
+    frame = load_manifest(manifest)
+    parts = [
+        f"<!doctype html><meta charset='utf-8'><title>{html.escape(kit)}</title>"
+        "<style>body{font:15px sans-serif;margin:1em}figure{display:inline-block;width:240px;"
+        "margin:.5em;vertical-align:top}img{width:240px}</style>"
+        f"<h1>{html.escape(kit)}: do the labels match the photos?</h1>"
+    ]
+    for _, row in frame[frame["kit_id"] == kit].iterrows():
+        if (folder / row["image_path"]).exists():
+            items = ", ".join(n.replace("_", "-") for n in CLASS_NAMES if row[n])
+            parts.append(
+                f"<figure><img loading='lazy' src='{row['image_path']}'><figcaption>"
+                f"<b>{row['image_path']}</b><br>{items}<br>{row['background']}, "
+                f"{row['light']}, {row['arrangement']}</figcaption></figure>"
+            )
+    path = folder / f"check_{kit}.html"
+    path.write_text("\n".join(parts), encoding="utf-8")
+    return path
+
+
 def import_photos(
-    manifest: Path, kit: str, folder: Path, *, start: int = 1, overwrite: bool = False
+    manifest: Path,
+    kit: str,
+    folder: Path,
+    *,
+    light: str | None = None,
+    start: int = 1,
+    partial: bool = False,
+    overwrite: bool = False,
 ) -> list[Path]:
     """Copy a kit's phone photos to the names the shot list expects.
 
-    Photos are matched in the order they were taken. The copies are upright,
+    Photos are matched in the order they were taken, so one skipped shot would
+    give every later photo the wrong labels. The number of photos must therefore
+    be exact unless ``partial`` says that the last shots are still to come.
+    ``light`` limits the import to one lighting session. The copies are upright,
     at most ``MAX_SIDE`` pixels wide or high and carry no metadata such as the
     location; the originals are not changed.
     """
     frame = load_manifest(manifest)
-    expected = frame.loc[frame["kit_id"] == kit, "image_path"].tolist()[start - 1 :]
+    wanted = frame["kit_id"] == kit
+    if light is not None:
+        wanted &= frame["light"] == light
+    expected = frame.loc[wanted, "image_path"].tolist()[start - 1 :]
     if not expected:
         raise ValueError(f"the shot list has no photos for {kit} from number {start}")
     files = sorted(p for p in Path(folder).iterdir() if p.is_file())
     unsupported = [p.name for p in files if p.suffix.lower() not in PHOTO_TYPES]
     if unsupported:
         raise ValueError(f"unsupported files (export the photos as JPEG): {unsupported[:5]}")
-    if not files or len(files) > len(expected):
-        raise ValueError(f"{len(files)} photos for {len(expected)} places in {kit}")
+    if not files or len(files) > len(expected) or (len(files) < len(expected) and not partial):
+        raise ValueError(
+            f"{len(files)} photos for {len(expected)} places in {kit}: find the skipped or "
+            "repeated shot (use --partial only if the last shots are not taken yet)"
+        )
 
     dates = {path: _taken_at(path) for path in files}
     if all(dates.values()):
@@ -164,7 +204,11 @@ def main(argv: list[str] | None = None) -> int:
     load = commands.add_parser("import", help="copy one kit's phone photos into the dataset")
     load.add_argument("--kit", required=True)
     load.add_argument("--folder", type=Path, required=True)
-    load.add_argument("--start", type=int, default=1, help="number of the first photo")
+    load.add_argument("--light", choices=LIGHTS, help="import one lighting session")
+    load.add_argument("--start", type=int, default=1, help="position of the first photo")
+    load.add_argument(
+        "--partial", action="store_true", help="the last shots of this session are still to come"
+    )
     load.add_argument("--overwrite", action="store_true")
 
     commands.add_parser("check", help="count the photos taken so far")
@@ -188,9 +232,16 @@ def main(argv: list[str] | None = None) -> int:
         print(f"wrote {args.manifest} and {sheet}")
     elif args.command == "import":
         copied = import_photos(
-            args.manifest, args.kit, args.folder, start=args.start, overwrite=args.overwrite
+            args.manifest,
+            args.kit,
+            args.folder,
+            light=args.light,
+            start=args.start,
+            partial=args.partial,
+            overwrite=args.overwrite,
         )
         print(f"imported {len(copied)} photos: {copied[0].name} to {copied[-1].name}")
+        print(f"now compare photos and labels in {write_contact_sheet(args.manifest, args.kit)}")
     print(count_photos(args.manifest).to_string())
     return 0
 

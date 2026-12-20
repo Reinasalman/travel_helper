@@ -71,7 +71,7 @@ def build_data(config: dict) -> PackedClothesDataset:
     """Materialise the dataset referenced by ``config["dataset"]``.
 
     A shot list names photos before they are taken, so rows without a photo are
-    skipped; the caller can read the number of remaining photos.
+    skipped.
     """
     spec = config["dataset"]
     mode = spec.get("mode", "smoke")
@@ -95,6 +95,27 @@ def build_data(config: dict) -> PackedClothesDataset:
     else:
         raise ValueError(f"unknown dataset mode: {mode!r}")
     return PackedClothesDataset(frame, root=root, image_size=image_size)
+
+
+def _claim_test_set(config: dict) -> None:
+    """Allow one final evaluation per photo set, whatever the config is called."""
+    spec = config["dataset"]
+    if spec.get("mode") != "csv":
+        return
+    manifest, root = _resolve(spec["manifest"]), _resolve(spec["root"])
+    marker = manifest.with_name(f"{manifest.stem}.test_used.txt")
+    if marker.exists():
+        raise FileExistsError(f"{marker} exists: the test set has already been used")
+    frame = load_manifest(manifest)
+    if "split" in frame.columns:
+        listed = frame.loc[frame["split"] == "test", "image_path"]
+        absent = [path for path in listed if not (root / path).exists()]
+        if absent:
+            raise ValueError(
+                f"{len(absent)} test photos are missing, such as {absent[0]}: take them, or "
+                "delete their rows from the manifest and say so in the data sheet"
+            )
+    marker.write_text("The test photos were used for the final evaluation.\n", encoding="utf-8")
 
 
 def build_detector(spec: dict, *, seed: int, image_size: int) -> ClothingDetector:
@@ -132,19 +153,27 @@ def evaluate(
     """Overall, per-item, per-kit and per-arrangement scores of one prediction."""
     metrics = missing_item_metrics(packing_list, labels, predictions, class_names=CLASS_NAMES)
     result = {"metrics": _flat_metrics(metrics), "per_item": metrics["per_class"], "groups": {}}
+    on_list = np.asarray(packing_list, dtype=bool)
+    wrong = (labels != predictions) & on_list
+    result["metrics"]["photos_all_correct"] = float(np.mean(~wrong.any(axis=1)))
+    result["metrics"]["photos_with_false_alarm"] = float(
+        np.mean((wrong & (labels == 1)).any(axis=1))
+    )
     for column in ("kit_id", "arrangement"):
         if column not in frame.columns:
             continue
         values = frame[column].to_numpy()
-        result["groups"][column] = {
-            str(value): {
-                "photos": int(np.sum(values == value)),
-                **missing_item_metrics(
-                    packing_list, labels[values == value], predictions[values == value]
-                )["micro"],
+        result["groups"][column] = {}
+        for value in sorted(set(values)):
+            rows = values == value
+            scores = missing_item_metrics(
+                packing_list, labels[rows], predictions[rows], class_names=CLASS_NAMES
+            )
+            result["groups"][column][str(value)] = {
+                "photos": int(rows.sum()),
+                **scores["micro"],
+                "per_item": scores["per_class"],
             }
-            for value in sorted(set(values))
-        }
     return result
 
 
@@ -204,6 +233,8 @@ def _log_summary(label: str, part: str, summary: dict) -> None:
             f"{name.replace('_', ' ')} {mean[f'macro_{name}']:.3f} +/- {std[f'macro_{name}']:.3f}"
             for name in ("recall", "false_missing_rate", "balanced_accuracy", "f1")
         )
+        + f" | photos all correct {mean['photos_all_correct']:.3f}"
+        + f" | photos with a false alarm {mean['photos_with_false_alarm']:.3f}"
     )
 
 
@@ -297,6 +328,8 @@ def run(config: dict, *, final: bool | None = None) -> dict:
     }
     output.parent.mkdir(parents=True, exist_ok=True)
     if run_test:
+        if validation_first:
+            _claim_test_set(config)
         test, test_frame = _load_rows(dataset, split.test), frame.iloc[split.test]
         report["test"] = _evaluate_part("test", detectors, test, test_frame, packing_list)
         for label, trained in detectors.items():

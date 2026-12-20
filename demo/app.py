@@ -13,6 +13,8 @@ Fall back to a synthetic photo (no image argument)::
 The packing list defaults to all eight items; override it with, e.g.::
 
     python demo/app.py --checkpoint ... --items t_shirt,trousers,socks,shoes
+
+``--save result.png`` also writes the photo with the answer next to it.
 """
 
 from __future__ import annotations
@@ -23,6 +25,7 @@ import time
 from pathlib import Path
 
 import numpy as np
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 # Allow running as a plain script (`python demo/app.py`) without installing the
 # package: make the repository root importable.
@@ -49,11 +52,26 @@ def missing_items(packing_list: list[str], present: np.ndarray) -> list[str]:
     return [name for name in packing_list if name not in detected]
 
 
+def draw_result(photo: Image.Image, packing_list: list[str], missing: list[str]) -> Image.Image:
+    """The photo with a checklist beside it."""
+    photo = ImageOps.contain(photo.convert("RGB"), (900, 600))
+    panel = Image.new("RGB", (photo.width + 330, max(photo.height, 420)), "white")
+    panel.paste(photo, (0, 0))
+    draw, font = ImageDraw.Draw(panel), ImageFont.load_default(size=26)
+    for line, name in enumerate(packing_list):
+        absent = name in missing
+        text = f"{name.replace('_', '-')}: {'MISSING' if absent else 'packed'}"
+        colour = "#c22f30" if absent else "#191919"
+        draw.text((photo.width + 25, 25 + 46 * line), text, fill=colour, font=font)
+    return panel
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Predict missing packing-list items.")
     parser.add_argument("--checkpoint", required=True, help="path to a saved detector")
     parser.add_argument("--image", help="photo to inspect; a synthetic one is used if omitted")
     parser.add_argument("--items", help="comma-separated packing list (default: all items)")
+    parser.add_argument("--save", help="write the photo with the answer to this file")
     parser.add_argument("--device", default=None, help="'cpu' or 'cuda' (default: auto)")
     args = parser.parse_args(argv)
 
@@ -84,6 +102,14 @@ def main(argv: list[str] | None = None) -> int:
     if truth is not None:
         print("Correct answer:", ", ".join(missing_items(packing_list, truth)) or "nothing")
     print(f"({elapsed_ms:.0f} ms)")
+    if args.save:
+        if args.image:
+            with Image.open(args.image) as opened:
+                photo = ImageOps.exif_transpose(opened).convert("RGB")
+        else:
+            photo = Image.fromarray(image).resize((512, 512), Image.NEAREST)
+        draw_result(photo, packing_list, missing).save(args.save)
+        print(f"wrote {args.save}")
     return 0
 
 

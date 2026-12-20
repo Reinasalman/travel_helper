@@ -23,7 +23,12 @@ from travel_helper.detector import (
 from travel_helper.evaluator import missing_item_metrics, tune_thresholds
 from travel_helper.models import PretrainedResNet
 from travel_helper.runner import build_data, run
-from travel_helper.shotlist import import_photos, make_shot_list, write_shot_sheet
+from travel_helper.shotlist import (
+    import_photos,
+    make_shot_list,
+    write_contact_sheet,
+    write_shot_sheet,
+)
 from travel_helper.splits import make_split, select_training_rows
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -145,6 +150,20 @@ def test_reloaded_detector_is_identical(detector, tmp_path):
     assert loaded.history == detector.history
 
 
+def test_baseline_chooses_c_on_validation(tmp_path):
+    images, labels = _images(24), _labels(24)
+    options = dict(image_size=32, pretrained=False, device="cpu")
+    detector = FrozenFeatureDetector(C=[1e-6, 1.0], **options)
+    with pytest.raises(ValueError, match="validation"):
+        detector.fit(images, labels)
+    detector.fit(images, labels, val_images=images, val_labels=labels)
+    expected = FrozenFeatureDetector(C=1.0, **options)
+    expected._net.load_state_dict(detector._net.state_dict())
+    np.testing.assert_allclose(
+        detector.predict_proba(images), expected.fit(images, labels).predict_proba(images)
+    )
+
+
 def test_checkpoints_of_a_run_hold_the_tuned_thresholds(tmp_path):
     report = run(_smoke_config(tmp_path))
     for label, runs in report["training"].items():
@@ -180,6 +199,30 @@ def test_test_photos_are_used_only_on_request_and_once(tmp_path):
         run(config, final=True)
 
 
+def test_test_photos_are_locked_for_every_config(tmp_path):
+    root = tmp_path / "photos"
+    root.mkdir()
+    frame = make_shot_list(photos_per_kit=6)
+    frame.to_csv(root / "index.csv", index=False)
+    for number, name in enumerate(frame["image_path"]):
+        Image.fromarray(_images(1, 16, number)[0]).save(root / name)
+    config = _smoke_config(tmp_path, run_test=False)
+    config["models"] = config["models"][:1]
+    config["dataset"] = {
+        "mode": "csv", "root": str(root), "manifest": str(root / "index.csv"), "image_size": 16,
+    }
+    absent = root / frame.loc[frame["split"] == "test", "image_path"].iloc[0]
+    content = absent.read_bytes()
+    absent.unlink()
+    with pytest.raises(ValueError, match="1 test photos are missing"):
+        run(config, final=True)
+    absent.write_bytes(content)
+    run(config, final=True)
+    renamed = {**config, "output": str(tmp_path / "out" / "other.json")}
+    with pytest.raises(FileExistsError, match="already been used"):
+        run(renamed, final=True)
+
+
 def test_photos_not_taken_yet_are_skipped(tmp_path):
     manifest = generate_smoke_data(tmp_path, num_samples=16, image_size=16)
     (tmp_path / "images" / "0003.png").unlink()
@@ -195,6 +238,7 @@ def test_shot_list_is_balanced_and_never_empty(tmp_path):
     kit = frame[frame["kit_id"] == "kit1"]
     assert set(kit.groupby(["background", "light"]).size()) == {5}
     assert (kit["arrangement"] == "flat").sum() == 10
+    assert kit["light"].tolist() == ["daylight"] * 15 + ["lamp"] * 15
     write_shot_sheet(frame, tmp_path / "sheet.html")
     assert (tmp_path / "sheet.html").read_text(encoding="utf-8").count("checkbox") == 240
 
@@ -211,14 +255,18 @@ def test_import_orders_by_time_and_removes_metadata(tmp_path):
         exif.get_ifd(0x8825)[1] = "N"
         Image.new("RGB", (1600, 1200), colour).save(phone / name, exif=exif)
 
-    copied = import_photos(manifest, "kit1", phone)
+    with pytest.raises(ValueError, match="2 photos for 3 places"):
+        import_photos(manifest, "kit1", phone)  # a skipped shot would shift the labels
+    copied = import_photos(manifest, "kit1", phone, partial=True)
     assert [path.name for path in copied] == ["kit1_001.jpg", "kit1_002.jpg"]
     with Image.open(copied[0]) as first:
         assert first.size == (768, 1024)  # upright and smaller
         assert first.getpixel((0, 0))[0] > 200  # b.jpg was taken first
         assert len(first.getexif()) == 0
     with pytest.raises(FileExistsError):
-        import_photos(manifest, "kit1", phone)
+        import_photos(manifest, "kit1", phone, partial=True)
+    sheet = write_contact_sheet(manifest, "kit1").read_text(encoding="utf-8")
+    assert sheet.count("<img") == 2
     assert len(load_manifest(manifest)) == 24
 
 
@@ -234,5 +282,7 @@ def test_missing_list_is_trip_list_minus_detected():
 def test_demo_runs_on_a_saved_detector(tmp_path, capsys):
     run(_smoke_config(tmp_path))
     checkpoint = tmp_path / "out" / "checkpoints" / "cnn_s0.pt"
-    assert demo_main(["--checkpoint", str(checkpoint), "--device", "cpu"]) == 0
+    picture = tmp_path / "answer.png"
+    assert demo_main(["--checkpoint", str(checkpoint), "--save", str(picture)]) == 0
     assert "Missing:" in capsys.readouterr().out
+    assert picture.exists()

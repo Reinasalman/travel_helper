@@ -290,7 +290,8 @@ class FrozenFeatureDetector(ClothingDetector):
     """Baseline: frozen ImageNet ResNet-18 features + logistic regression.
 
     Only the logistic regressions learn, so the result does not depend on the
-    training seed.
+    training seed. When ``C`` is a list, the value with the lowest validation
+    loss is kept, as the network keeps its best epoch.
     """
 
     KIND = "frozen_features"
@@ -299,7 +300,7 @@ class FrozenFeatureDetector(ClothingDetector):
         self,
         num_classes: int = NUM_ITEMS,
         *,
-        C: float = 1.0,
+        C: float | Sequence[float] = 1.0,
         class_weight: str | None = "balanced",
         seed: int = 0,  # unused: fitting is deterministic
         image_size: int = 224,
@@ -312,7 +313,10 @@ class FrozenFeatureDetector(ClothingDetector):
         self._batch_size = int(batch_size)
         self._device = _pick_device(device)
         self._net = PretrainedResNet(num_classes, pretrained=pretrained).to(self._device).eval()
-        self._classifiers = _ItemClassifiers(C, class_weight, standardise=True)
+        self._candidates = [
+            _ItemClassifiers(value, class_weight, standardise=True) for value in np.atleast_1d(C)
+        ]
+        self._classifiers = self._candidates[0]
 
     def _extract_features(self, images: np.ndarray) -> np.ndarray:
         with torch.no_grad():
@@ -323,7 +327,21 @@ class FrozenFeatureDetector(ClothingDetector):
         return torch.cat(parts).numpy()
 
     def fit(self, images, labels, *, val_images=None, val_labels=None):
-        self._classifiers.fit(self._extract_features(images), labels)
+        features = self._extract_features(images)
+        for candidate in self._candidates:
+            candidate.fit(features, labels)
+        if len(self._candidates) > 1:
+            if val_images is None or val_labels is None:
+                raise ValueError("choosing C needs validation photos")
+            val_features = self._extract_features(val_images)
+            truth = torch.from_numpy(np.asarray(val_labels, dtype=np.float64))
+            losses = [
+                nn.functional.binary_cross_entropy(
+                    torch.from_numpy(candidate.predict_proba(val_features)), truth
+                ).item()
+                for candidate in self._candidates
+            ]
+            self._classifiers = self._candidates[int(np.argmin(losses))]
         return self
 
     def predict_proba(self, images: np.ndarray) -> np.ndarray:
@@ -361,8 +379,11 @@ class PackedClothesCNN(ClothingDetector):
     patience:
         End a phase after this many epochs without improvement (``None``: never).
     augment:
-        Apply random flips, small rotations and colour changes to training
+        Apply random mirroring, small tilts and colour changes to training
         photos.
+    quarter_turns:
+        Also augment with vertical flips and 90 degree turns, for photos taken
+        from above, which have no "up".
     """
 
     KIND = "packed_cnn"
@@ -379,6 +400,7 @@ class PackedClothesCNN(ClothingDetector):
         phases: Sequence[dict] | None = None,
         patience: int | None = None,
         augment: bool = False,
+        quarter_turns: bool = False,
         weight_decay: float = 0.0,
         batch_size: int = 16,
         device: str | None = None,
@@ -397,6 +419,14 @@ class PackedClothesCNN(ClothingDetector):
             v2.Compose(
                 [
                     v2.RandomHorizontalFlip(),
+                    *(
+                        [
+                            v2.RandomVerticalFlip(),
+                            v2.RandomApply([v2.RandomRotation((90, 90))], p=0.5),
+                        ]
+                        if quarter_turns
+                        else []
+                    ),
                     v2.RandomRotation(15),
                     v2.ColorJitter(brightness=0.2, contrast=0.2, saturation=0.2, hue=0.02),
                 ]

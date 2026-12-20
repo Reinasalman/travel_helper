@@ -24,6 +24,8 @@ Synthetic results (`configs/smoke.json`, kit-level split, mean ± std over 3 see
 | Always "missing" | 1.000 | 1.000 | 0.500 |
 
 These images are coloured rectangles. They check the code and say nothing about real clothes.
+Each item has its own colour there, which is ideal for a colour histogram; the main model for
+real photos is the pretrained ResNet-18 described under "Models".
 
 ## Install
 
@@ -53,6 +55,10 @@ PyTorch is installed. The first real-photo run downloads the ResNet-18 weights (
 
 ## Real photos
 
+Count your clothes first: the plan fixes the split and cannot change afterwards. Eight kits
+need 64 different items, six kits need 48. More kits with fewer photos each are better than
+fewer kits with more photos, because the models must learn clothes, not one shirt.
+
 A **kit** is one of each of the eight items. No garment belongs to two kits, and socks
 and shoes count as one pair. All photos of a kit are in the same split, so the models
 are tested on garments they have never seen.
@@ -60,22 +66,24 @@ are tested on garments they have never seen.
 **1. Plan.** Six kits from known owners and two from an owner who never appears in training:
 
 ```powershell
-.\.venv\Scripts\python.exe -m travel_helper.shotlist plan --known-kits 6 --unseen-kits 2
+.\.venv\Scripts\python.exe -m travel_helper.shotlist plan --known-kits 6 --unseen-kits 2 --photos-per-kit 24
 ```
 
 This writes `data/photos/index.csv` (labels, split and conditions) and
-`data/photos/shot_sheet.html`, the checklist to follow. For the short version use
-`--known-kits 5 --unseen-kits 1 --val-kits 1 --test-kits 2 --photos-per-kit 25`.
+`data/photos/shot_sheet.html`, the checklist to follow. With six kits, use
+`--known-kits 5 --unseen-kits 1 --val-kits 1 --test-kits 2 --photos-per-kit 24`.
 
-**2. Shoot.** Follow the sheet in order, one photo per line. Retake a photo if someone
-could not name every item from it. iPhone users: Settings > Camera > Formats > Most
+**2. Shoot.** Follow the sheet in order, one photo per line: all kits in daylight, then all
+kits by lamp. Retake a photo if someone could not name every item from it, and delete the bad
+one at once. Do one kit and import it before shooting the others. iPhone users: Settings > Camera > Formats > Most
 Compatible, so that photos are JPEG.
 
-**3. Import** each kit from its own folder. Photos are matched in the order they were
-taken. The copies are resized and carry no location or other metadata:
+**3. Import** each kit and light from its own folder. Photos are matched in the order they
+were taken, so the number must be exact. The copies are resized and carry no location or
+other metadata. Then open `data/photos/check_kit1.html` and compare photos and labels:
 
 ```powershell
-.\.venv\Scripts\python.exe -m travel_helper.shotlist import --kit kit1 --folder C:\path\to\kit1
+.\.venv\Scripts\python.exe -m travel_helper.shotlist import --kit kit1 --light daylight --folder C:\path\to\kit1_daylight
 .\.venv\Scripts\python.exe -m travel_helper.shotlist check
 ```
 
@@ -85,7 +93,8 @@ taken. The copies are resized and carry no location or other metadata:
 .\.venv\Scripts\python.exe -m travel_helper.runner --config configs\real.json
 ```
 
-**5. Test once**, when every setting is fixed. A second final run is refused:
+**5. Test once**, when every setting is fixed. A run with missing test photos, or a second
+final run on the same photos, is refused:
 
 ```powershell
 .\.venv\Scripts\python.exe -m travel_helper.runner --config configs\real.json --final
@@ -98,7 +107,7 @@ model: every wrong item, most confident first, with an empty `likely_cause` colu
 
 ```powershell
 .\.venv\Scripts\python.exe -m travel_helper.plots --config configs\real.json --report results\real_final.json
-.\.venv\Scripts\python.exe demo\app.py --checkpoint results\checkpoints\cnn_s0.pt --image photo.jpg --items t_shirt,socks,shoes
+.\.venv\Scripts\python.exe demo\app.py --checkpoint results\checkpoints\cnn_s0.pt --image photo.jpg --items t_shirt,socks,shoes --save answer.png
 ```
 
 ## Models
@@ -113,8 +122,9 @@ by name in the JSON config.
 | `cnn_flat_only`, `cnn_mixed_same_size` | `PackedClothesCNN` | the same, on equally many flat or mixed photos (ablation) |
 | `color_histogram` | `ColorHistogramDetector` | a logistic regression per item on colour histograms (synthetic data) |
 
-`configs/real_short.json` drops the ablation and tunes one shared threshold per model,
-for a data set with a single validation kit.
+The baseline's regularisation is chosen on validation, like the network's best epoch.
+`quarter_turns` in the config also trains on photos turned by 90 degrees. It is off; if clothes
+lie in every direction in the photos, compare both settings on validation.
 
 ## Evaluation
 
@@ -126,8 +136,12 @@ An item is missing when it is on the list but not detected:
 * Recall alone can be gamed: calling everything missing scores 1.00. The false-missing
   rate (present items wrongly flagged), balanced accuracy and the scores of that trivial
   answer are therefore always reported.
-* Thresholds are tuned the same way for every model: balanced accuracy on validation.
-* Scores are also given per item, per kit and per arrangement.
+* On real photos every model gets one threshold, tuned for balanced accuracy on validation. One
+  per item would fit the one or two validation garments of that item. The synthetic images have
+  no garments, so each item has its own threshold there.
+* The share of photos that are entirely right, and of photos with at least one false alarm, show
+  what a traveller would notice.
+* Scores are also given per item, per kit, per item within a kit, and per arrangement.
 * The split is fixed. Seeds only change the training.
 
 ## Layout
