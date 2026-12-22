@@ -23,7 +23,7 @@ Results on the 9 test photos (one shooting session, used once), mean ± std over
 Recall is averaged over the 5 items missing in at least one test photo; the other two
 columns pool all items on the list. The goal (recall of at least 0.80) was missed; the network
 beat the baseline by 17 points. On 200 unused public photos of single garments, the same
-network reaches a balanced accuracy of 0.97 (`results/public_test.json`): packing, not
+network reaches a balanced accuracy of 0.96 (`results/public_test.json`): packing, not
 recognising a garment, is the hard part. Full numbers: `results/real_final.json`.
 
 ## Install
