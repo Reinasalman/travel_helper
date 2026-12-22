@@ -5,6 +5,7 @@ No test downloads the pretrained weights: the ResNet is built untrained here.
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -286,3 +287,35 @@ def test_demo_runs_on_a_saved_detector(tmp_path, capsys):
     assert demo_main(["--checkpoint", str(checkpoint), "--save", str(picture)]) == 0
     assert "Missing:" in capsys.readouterr().out
     assert picture.exists()
+
+
+def test_web_demo_answers_a_photo(tmp_path):
+    import io as _io
+    import threading
+    import urllib.request
+
+    from demo.web import make_handler
+    from http.server import ThreadingHTTPServer
+
+    run(_smoke_config(tmp_path))
+    detector = ClothingDetector.load(tmp_path / "out" / "checkpoints" / "cnn_s0.pt")
+    server = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(detector, "cnn_s0.pt"))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{server.server_address[1]}"
+    try:
+        assert b"Travel Helper" in urllib.request.urlopen(base + "/").read()
+        photo = _io.BytesIO()
+        Image.fromarray(_images(1, 64)[0]).save(photo, format="JPEG")
+        request = urllib.request.Request(
+            base + "/predict?items=socks,shoes", data=photo.getvalue(), method="POST"
+        )
+        answer = json.loads(urllib.request.urlopen(request).read())
+        assert len(answer["items"]) == NUM_ITEMS
+        assert set(answer["missing"]) <= {"socks", "shoes"}
+        assert sum(entry["on_list"] for entry in answer["items"]) == 2
+        bad = urllib.request.Request(base + "/predict", data=b"not a photo", method="POST")
+        with pytest.raises(urllib.error.HTTPError) as error:
+            urllib.request.urlopen(bad)
+        assert error.value.code == 400
+    finally:
+        server.shutdown()

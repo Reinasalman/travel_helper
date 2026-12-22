@@ -110,6 +110,15 @@ model: every wrong item, most confident first, with an empty `likely_cause` colu
 .\.venv\Scripts\python.exe demo\app.py --checkpoint results\checkpoints\cnn_s0.pt --image photo.jpg --items t_shirt,socks,shoes --save answer.png
 ```
 
+**Web demo:** take or upload a photo and tick the trip list in a browser page:
+
+```powershell
+.\.venv\Scripts\python.exe demo\web.py --checkpoint results\checkpoints\cnn_s0.pt
+```
+
+Then open http://localhost:8000. To use a phone on the same Wi-Fi, add `--host 0.0.0.0` and open
+`http://<this computer's address>:8000` on the phone. Windows may ask to allow Python through the firewall.
+
 ## Models
 
 All detectors share the interface of the abstract class `ClothingDetector` and are chosen
@@ -157,7 +166,8 @@ travel_helper/
   runner.py      experiments described by a JSON config
   plots.py       data figures and loss curves
 configs/         one JSON file per experiment
-demo/app.py      photo in, missing items out
+demo/app.py      photo in, missing items out (command line)
+demo/web.py      the same in a browser page
 tests/           pytest tests
 results/         tables and figures (checkpoints stay local)
 ```
