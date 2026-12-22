@@ -124,6 +124,8 @@ def select_training_rows(
     """
     if subset is None:
         return train
+    if subset == "own_only":
+        return train[(frame["owner"].iloc[train] != "public").to_numpy()]
     rows = frame.iloc[train]
     is_flat = (rows["arrangement"] == "flat").to_numpy()
     if subset == "flat":

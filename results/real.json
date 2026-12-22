@@ -1,0 +1,4345 @@
+{
+  "config": {
+    "seed": 0,
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "run_test": false,
+    "dataset": {
+      "mode": "csv",
+      "root": "data/photos",
+      "manifest": "data/photos/index.csv",
+      "image_size": 224,
+      "extra_train": [
+        {
+          "manifest": "data/external/subset/index.csv",
+          "root": "data/external/subset"
+        }
+      ],
+      "packing_list": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1
+      ]
+    },
+    "models": [
+      {
+        "name": "frozen_features",
+        "label": "baseline",
+        "C": [
+          0.0001,
+          0.001,
+          0.01,
+          0.1,
+          1.0
+        ]
+      },
+      {
+        "name": "packed_cnn",
+        "backbone": "resnet18",
+        "phases": [
+          {
+            "name": "head",
+            "epochs": 8,
+            "lr": 0.001
+          },
+          {
+            "name": "last_block",
+            "epochs": 12,
+            "lr": 0.0001
+          }
+        ],
+        "patience": 4,
+        "batch_size": 16,
+        "weight_decay": 0.0001,
+        "augment": true,
+        "label": "cnn",
+        "quarter_turns": false
+      },
+      {
+        "name": "packed_cnn",
+        "backbone": "resnet18",
+        "phases": [
+          {
+            "name": "head",
+            "epochs": 8,
+            "lr": 0.001
+          },
+          {
+            "name": "last_block",
+            "epochs": 12,
+            "lr": 0.0001
+          }
+        ],
+        "patience": 4,
+        "batch_size": 16,
+        "weight_decay": 0.0001,
+        "augment": true,
+        "label": "cnn_own_photos_only",
+        "quarter_turns": false,
+        "train_subset": "own_only"
+      }
+    ],
+    "eval": {
+      "metric": "balanced_accuracy",
+      "shared_threshold": true
+    },
+    "output": "results/real.json"
+  },
+  "dataset": {
+    "num_samples": 389,
+    "image_size": 224,
+    "items": [
+      "t_shirt",
+      "trousers",
+      "shorts",
+      "sweater",
+      "jacket",
+      "socks",
+      "underwear",
+      "shoes"
+    ],
+    "class_counts": [
+      73,
+      90,
+      59,
+      93,
+      70,
+      37,
+      0,
+      83
+    ],
+    "split_sizes": {
+      "train": 368,
+      "val": 12,
+      "test": 9
+    }
+  },
+  "training": {
+    "baseline": [
+      {
+        "seed": 0,
+        "photos": 368,
+        "thresholds": [
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2
+        ],
+        "history": []
+      },
+      {
+        "seed": 1,
+        "photos": 368,
+        "thresholds": [
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2
+        ],
+        "history": []
+      },
+      {
+        "seed": 2,
+        "photos": 368,
+        "thresholds": [
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2
+        ],
+        "history": []
+      }
+    ],
+    "cnn": [
+      {
+        "seed": 0,
+        "photos": 368,
+        "thresholds": [
+          0.05,
+          0.05,
+          0.05,
+          0.05,
+          0.05,
+          0.05,
+          0.05,
+          0.05
+        ],
+        "history": [
+          {
+            "epoch": 1,
+            "phase": "head",
+            "train_loss": 0.39787609292113263,
+            "val_loss": 1.4073100090026855,
+            "best": true
+          },
+          {
+            "epoch": 2,
+            "phase": "head",
+            "train_loss": 0.30173756635707355,
+            "val_loss": 1.2810083627700806,
+            "best": true
+          },
+          {
+            "epoch": 3,
+            "phase": "head",
+            "train_loss": 0.26270626744498377,
+            "val_loss": 1.1363557577133179,
+            "best": true
+          },
+          {
+            "epoch": 4,
+            "phase": "head",
+            "train_loss": 0.23168447678503784,
+            "val_loss": 1.044555902481079,
+            "best": true
+          },
+          {
+            "epoch": 5,
+            "phase": "head",
+            "train_loss": 0.21543952757897583,
+            "val_loss": 1.1333580017089844,
+            "best": false
+          },
+          {
+            "epoch": 6,
+            "phase": "head",
+            "train_loss": 0.19489527202170828,
+            "val_loss": 1.077154517173767,
+            "best": false
+          },
+          {
+            "epoch": 7,
+            "phase": "head",
+            "train_loss": 0.18619749695062637,
+            "val_loss": 1.0671964883804321,
+            "best": false
+          },
+          {
+            "epoch": 8,
+            "phase": "head",
+            "train_loss": 0.17573827245961066,
+            "val_loss": 0.9964182376861572,
+            "best": true
+          },
+          {
+            "epoch": 9,
+            "phase": "last_block",
+            "train_loss": 0.17139714308406995,
+            "val_loss": 0.7152204513549805,
+            "best": true
+          },
+          {
+            "epoch": 10,
+            "phase": "last_block",
+            "train_loss": 0.09789043033252591,
+            "val_loss": 1.0623379945755005,
+            "best": false
+          },
+          {
+            "epoch": 11,
+            "phase": "last_block",
+            "train_loss": 0.06651929531084455,
+            "val_loss": 0.7130967974662781,
+            "best": true
+          },
+          {
+            "epoch": 12,
+            "phase": "last_block",
+            "train_loss": 0.053347527373420155,
+            "val_loss": 1.1430871486663818,
+            "best": false
+          },
+          {
+            "epoch": 13,
+            "phase": "last_block",
+            "train_loss": 0.04681407737181238,
+            "val_loss": 1.0420368909835815,
+            "best": false
+          },
+          {
+            "epoch": 14,
+            "phase": "last_block",
+            "train_loss": 0.030724884010851383,
+            "val_loss": 0.9028857350349426,
+            "best": false
+          },
+          {
+            "epoch": 15,
+            "phase": "last_block",
+            "train_loss": 0.02930850843372552,
+            "val_loss": 1.4014126062393188,
+            "best": false
+          }
+        ]
+      },
+      {
+        "seed": 1,
+        "photos": 368,
+        "thresholds": [
+          0.05,
+          0.05,
+          0.05,
+          0.05,
+          0.05,
+          0.05,
+          0.05,
+          0.05
+        ],
+        "history": [
+          {
+            "epoch": 1,
+            "phase": "head",
+            "train_loss": 0.42063449387964996,
+            "val_loss": 1.7249623537063599,
+            "best": true
+          },
+          {
+            "epoch": 2,
+            "phase": "head",
+            "train_loss": 0.30983295583206677,
+            "val_loss": 1.3103886842727661,
+            "best": true
+          },
+          {
+            "epoch": 3,
+            "phase": "head",
+            "train_loss": 0.2585698424474053,
+            "val_loss": 1.191304087638855,
+            "best": true
+          },
+          {
+            "epoch": 4,
+            "phase": "head",
+            "train_loss": 0.24031610592551853,
+            "val_loss": 1.1890056133270264,
+            "best": true
+          },
+          {
+            "epoch": 5,
+            "phase": "head",
+            "train_loss": 0.21428163608779077,
+            "val_loss": 1.203356146812439,
+            "best": false
+          },
+          {
+            "epoch": 6,
+            "phase": "head",
+            "train_loss": 0.2029585345931675,
+            "val_loss": 1.0984787940979004,
+            "best": true
+          },
+          {
+            "epoch": 7,
+            "phase": "head",
+            "train_loss": 0.19282308220863342,
+            "val_loss": 1.2194817066192627,
+            "best": false
+          },
+          {
+            "epoch": 8,
+            "phase": "head",
+            "train_loss": 0.1809547439865444,
+            "val_loss": 1.1803091764450073,
+            "best": false
+          },
+          {
+            "epoch": 9,
+            "phase": "last_block",
+            "train_loss": 0.16602816367926804,
+            "val_loss": 0.8779628276824951,
+            "best": true
+          },
+          {
+            "epoch": 10,
+            "phase": "last_block",
+            "train_loss": 0.09976611318795578,
+            "val_loss": 0.9025545120239258,
+            "best": false
+          },
+          {
+            "epoch": 11,
+            "phase": "last_block",
+            "train_loss": 0.08509895513239114,
+            "val_loss": 0.8628220558166504,
+            "best": true
+          },
+          {
+            "epoch": 12,
+            "phase": "last_block",
+            "train_loss": 0.0594164752603873,
+            "val_loss": 1.1869498491287231,
+            "best": false
+          },
+          {
+            "epoch": 13,
+            "phase": "last_block",
+            "train_loss": 0.03794762621755186,
+            "val_loss": 1.2231501340866089,
+            "best": false
+          },
+          {
+            "epoch": 14,
+            "phase": "last_block",
+            "train_loss": 0.028378448894490368,
+            "val_loss": 1.6768808364868164,
+            "best": false
+          },
+          {
+            "epoch": 15,
+            "phase": "last_block",
+            "train_loss": 0.031227064399939518,
+            "val_loss": 1.030656337738037,
+            "best": false
+          }
+        ]
+      },
+      {
+        "seed": 2,
+        "photos": 368,
+        "thresholds": [
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1
+        ],
+        "history": [
+          {
+            "epoch": 1,
+            "phase": "head",
+            "train_loss": 0.41382338300995203,
+            "val_loss": 1.7246898412704468,
+            "best": true
+          },
+          {
+            "epoch": 2,
+            "phase": "head",
+            "train_loss": 0.31321029105912085,
+            "val_loss": 1.4809385538101196,
+            "best": true
+          },
+          {
+            "epoch": 3,
+            "phase": "head",
+            "train_loss": 0.2735897795013759,
+            "val_loss": 1.358017921447754,
+            "best": true
+          },
+          {
+            "epoch": 4,
+            "phase": "head",
+            "train_loss": 0.24028341083422952,
+            "val_loss": 1.2854375839233398,
+            "best": true
+          },
+          {
+            "epoch": 5,
+            "phase": "head",
+            "train_loss": 0.21688393471033676,
+            "val_loss": 1.2407184839248657,
+            "best": true
+          },
+          {
+            "epoch": 6,
+            "phase": "head",
+            "train_loss": 0.19958508209041928,
+            "val_loss": 1.2361871004104614,
+            "best": true
+          },
+          {
+            "epoch": 7,
+            "phase": "head",
+            "train_loss": 0.18982530417649643,
+            "val_loss": 1.1377787590026855,
+            "best": true
+          },
+          {
+            "epoch": 8,
+            "phase": "head",
+            "train_loss": 0.17632528556429822,
+            "val_loss": 1.1220115423202515,
+            "best": true
+          },
+          {
+            "epoch": 9,
+            "phase": "last_block",
+            "train_loss": 0.19571548376394354,
+            "val_loss": 0.8996438980102539,
+            "best": true
+          },
+          {
+            "epoch": 10,
+            "phase": "last_block",
+            "train_loss": 0.10689209855121115,
+            "val_loss": 0.8544855117797852,
+            "best": true
+          },
+          {
+            "epoch": 11,
+            "phase": "last_block",
+            "train_loss": 0.07267254890631074,
+            "val_loss": 0.8617074489593506,
+            "best": false
+          },
+          {
+            "epoch": 12,
+            "phase": "last_block",
+            "train_loss": 0.053271025743173515,
+            "val_loss": 0.8311851620674133,
+            "best": true
+          },
+          {
+            "epoch": 13,
+            "phase": "last_block",
+            "train_loss": 0.05224229334651128,
+            "val_loss": 0.8343784213066101,
+            "best": false
+          },
+          {
+            "epoch": 14,
+            "phase": "last_block",
+            "train_loss": 0.04494311377082182,
+            "val_loss": 1.0258578062057495,
+            "best": false
+          },
+          {
+            "epoch": 15,
+            "phase": "last_block",
+            "train_loss": 0.028879040103081777,
+            "val_loss": 0.8554958701133728,
+            "best": false
+          },
+          {
+            "epoch": 16,
+            "phase": "last_block",
+            "train_loss": 0.01582870532191642,
+            "val_loss": 1.3529095649719238,
+            "best": false
+          }
+        ]
+      }
+    ],
+    "cnn_own_photos_only": [
+      {
+        "seed": 0,
+        "photos": 23,
+        "thresholds": [
+          0.15,
+          0.15,
+          0.15,
+          0.15,
+          0.15,
+          0.15,
+          0.15,
+          0.15
+        ],
+        "history": [
+          {
+            "epoch": 1,
+            "phase": "head",
+            "train_loss": 0.7616879836372707,
+            "val_loss": 0.5321176052093506,
+            "best": true
+          },
+          {
+            "epoch": 2,
+            "phase": "head",
+            "train_loss": 0.5640548389890919,
+            "val_loss": 0.49004364013671875,
+            "best": true
+          },
+          {
+            "epoch": 3,
+            "phase": "head",
+            "train_loss": 0.463177520295848,
+            "val_loss": 0.5024005770683289,
+            "best": false
+          },
+          {
+            "epoch": 4,
+            "phase": "head",
+            "train_loss": 0.4566955695981565,
+            "val_loss": 0.5338247418403625,
+            "best": false
+          },
+          {
+            "epoch": 5,
+            "phase": "head",
+            "train_loss": 0.4327694397905599,
+            "val_loss": 0.5534258484840393,
+            "best": false
+          },
+          {
+            "epoch": 6,
+            "phase": "head",
+            "train_loss": 0.4205631691476573,
+            "val_loss": 0.562050461769104,
+            "best": false
+          },
+          {
+            "epoch": 7,
+            "phase": "last_block",
+            "train_loss": 0.4540145280568496,
+            "val_loss": 0.5583271980285645,
+            "best": false
+          },
+          {
+            "epoch": 8,
+            "phase": "last_block",
+            "train_loss": 0.38970743054928986,
+            "val_loss": 0.4612487852573395,
+            "best": true
+          },
+          {
+            "epoch": 9,
+            "phase": "last_block",
+            "train_loss": 0.3480807205905085,
+            "val_loss": 0.4696842432022095,
+            "best": false
+          },
+          {
+            "epoch": 10,
+            "phase": "last_block",
+            "train_loss": 0.2895668285048526,
+            "val_loss": 0.5572434067726135,
+            "best": false
+          },
+          {
+            "epoch": 11,
+            "phase": "last_block",
+            "train_loss": 0.2525111864442411,
+            "val_loss": 0.6608279347419739,
+            "best": false
+          },
+          {
+            "epoch": 12,
+            "phase": "last_block",
+            "train_loss": 0.20094147259774414,
+            "val_loss": 0.6811726689338684,
+            "best": false
+          }
+        ]
+      },
+      {
+        "seed": 1,
+        "photos": 23,
+        "thresholds": [
+          0.25,
+          0.25,
+          0.25,
+          0.25,
+          0.25,
+          0.25,
+          0.25,
+          0.25
+        ],
+        "history": [
+          {
+            "epoch": 1,
+            "phase": "head",
+            "train_loss": 0.7358454128970271,
+            "val_loss": 0.5917338728904724,
+            "best": true
+          },
+          {
+            "epoch": 2,
+            "phase": "head",
+            "train_loss": 0.5611615388289742,
+            "val_loss": 0.539277970790863,
+            "best": true
+          },
+          {
+            "epoch": 3,
+            "phase": "head",
+            "train_loss": 0.46854189945303876,
+            "val_loss": 0.5479193329811096,
+            "best": false
+          },
+          {
+            "epoch": 4,
+            "phase": "head",
+            "train_loss": 0.43909337857495184,
+            "val_loss": 0.561016857624054,
+            "best": false
+          },
+          {
+            "epoch": 5,
+            "phase": "head",
+            "train_loss": 0.4375761669615041,
+            "val_loss": 0.5652864575386047,
+            "best": false
+          },
+          {
+            "epoch": 6,
+            "phase": "head",
+            "train_loss": 0.45225543820339703,
+            "val_loss": 0.5588959455490112,
+            "best": false
+          },
+          {
+            "epoch": 7,
+            "phase": "last_block",
+            "train_loss": 0.48133504131565924,
+            "val_loss": 0.48324236273765564,
+            "best": true
+          },
+          {
+            "epoch": 8,
+            "phase": "last_block",
+            "train_loss": 0.36855504175891046,
+            "val_loss": 0.5764665007591248,
+            "best": false
+          },
+          {
+            "epoch": 9,
+            "phase": "last_block",
+            "train_loss": 0.331995903149895,
+            "val_loss": 0.5838183760643005,
+            "best": false
+          },
+          {
+            "epoch": 10,
+            "phase": "last_block",
+            "train_loss": 0.27950234775957855,
+            "val_loss": 0.5404947996139526,
+            "best": false
+          },
+          {
+            "epoch": 11,
+            "phase": "last_block",
+            "train_loss": 0.20828941593999448,
+            "val_loss": 0.6071004271507263,
+            "best": false
+          }
+        ]
+      },
+      {
+        "seed": 2,
+        "photos": 23,
+        "thresholds": [
+          0.05,
+          0.05,
+          0.05,
+          0.05,
+          0.05,
+          0.05,
+          0.05,
+          0.05
+        ],
+        "history": [
+          {
+            "epoch": 1,
+            "phase": "head",
+            "train_loss": 0.5984825336414835,
+            "val_loss": 0.5702230334281921,
+            "best": true
+          },
+          {
+            "epoch": 2,
+            "phase": "head",
+            "train_loss": 0.4631722737913546,
+            "val_loss": 0.5487617254257202,
+            "best": true
+          },
+          {
+            "epoch": 3,
+            "phase": "head",
+            "train_loss": 0.4301102912944296,
+            "val_loss": 0.5459257960319519,
+            "best": true
+          },
+          {
+            "epoch": 4,
+            "phase": "head",
+            "train_loss": 0.38775533178578253,
+            "val_loss": 0.5414175391197205,
+            "best": true
+          },
+          {
+            "epoch": 5,
+            "phase": "head",
+            "train_loss": 0.39081038988154865,
+            "val_loss": 0.5344135165214539,
+            "best": true
+          },
+          {
+            "epoch": 6,
+            "phase": "head",
+            "train_loss": 0.38241976240406866,
+            "val_loss": 0.5310624241828918,
+            "best": true
+          },
+          {
+            "epoch": 7,
+            "phase": "head",
+            "train_loss": 0.3625587380450705,
+            "val_loss": 0.5361435413360596,
+            "best": false
+          },
+          {
+            "epoch": 8,
+            "phase": "head",
+            "train_loss": 0.3405636315760405,
+            "val_loss": 0.5415892004966736,
+            "best": false
+          },
+          {
+            "epoch": 9,
+            "phase": "last_block",
+            "train_loss": 0.4014922989451367,
+            "val_loss": 0.5550520420074463,
+            "best": false
+          },
+          {
+            "epoch": 10,
+            "phase": "last_block",
+            "train_loss": 0.29951755637707916,
+            "val_loss": 0.5307425856590271,
+            "best": true
+          },
+          {
+            "epoch": 11,
+            "phase": "last_block",
+            "train_loss": 0.27307329877563147,
+            "val_loss": 0.5949141383171082,
+            "best": false
+          },
+          {
+            "epoch": 12,
+            "phase": "last_block",
+            "train_loss": 0.21851528921852942,
+            "val_loss": 0.7587401270866394,
+            "best": false
+          },
+          {
+            "epoch": 13,
+            "phase": "last_block",
+            "train_loss": 0.16797522228697073,
+            "val_loss": 0.9465353488922119,
+            "best": false
+          },
+          {
+            "epoch": 14,
+            "phase": "last_block",
+            "train_loss": 0.16002142753290094,
+            "val_loss": 1.0534132719039917,
+            "best": false
+          }
+        ]
+      }
+    ]
+  },
+  "validation": {
+    "photos": 12,
+    "always_missing": {
+      "macro_precision": 0.13541666666666669,
+      "macro_recall": 0.375,
+      "macro_f1": 0.18486544415336986,
+      "macro_false_missing_rate": 0.875,
+      "macro_balanced_accuracy": 0.25,
+      "micro_precision": 0.15476190476190477,
+      "micro_recall": 1.0,
+      "micro_f1": 0.26804123711340205,
+      "micro_false_missing_rate": 1.0,
+      "micro_balanced_accuracy": 0.5,
+      "photos_all_correct": 0.0,
+      "photos_with_false_alarm": 1.0
+    },
+    "results": {
+      "baseline": {
+        "seeds": [
+          {
+            "seed": 0,
+            "metrics": {
+              "macro_precision": 0.2125,
+              "macro_recall": 0.25,
+              "macro_f1": 0.22794117647058823,
+              "macro_false_missing_rate": 0.08541666666666667,
+              "macro_balanced_accuracy": 0.5822916666666667,
+              "micro_precision": 0.75,
+              "micro_recall": 0.9230769230769231,
+              "micro_f1": 0.8275862068965517,
+              "micro_false_missing_rate": 0.056338028169014086,
+              "micro_balanced_accuracy": 0.9333694474539546,
+              "photos_all_correct": 0.5833333333333334,
+              "photos_with_false_alarm": 0.3333333333333333
+            },
+            "per_item": {
+              "t_shirt": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 1.0,
+                "tp": 5,
+                "fp": 0,
+                "fn": 0
+              },
+              "trousers": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "tp": 0,
+                "fp": 0,
+                "fn": 0
+              },
+              "shorts": {
+                "precision": 0.7,
+                "recall": 1.0,
+                "f1": 0.8235294117647058,
+                "false_missing_rate": 0.6,
+                "balanced_accuracy": 0.7,
+                "tp": 7,
+                "fp": 3,
+                "fn": 0
+              },
+              "sweater": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "tp": 0,
+                "fp": 0,
+                "fn": 1
+              },
+              "jacket": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_missing_rate": 0.08333333333333333,
+                "balanced_accuracy": 0.4583333333333333,
+                "tp": 0,
+                "fp": 1,
+                "fn": 0
+              },
+              "socks": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "tp": 0,
+                "fp": 0,
+                "fn": 0
+              },
+              "underwear": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "tp": 0,
+                "fp": 0,
+                "fn": 0
+              },
+              "shoes": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "tp": 0,
+                "fp": 0,
+                "fn": 0
+              }
+            },
+            "groups": {
+              "kit_id": {
+                "session1": {
+                  "photos": 12,
+                  "precision": 0.75,
+                  "recall": 0.9230769230769231,
+                  "f1": 0.8275862068965517,
+                  "false_missing_rate": 0.056338028169014086,
+                  "balanced_accuracy": 0.9333694474539546,
+                  "per_item": {
+                    "t_shirt": {
+                      "precision": 1.0,
+                      "recall": 1.0,
+                      "f1": 1.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 1.0,
+                      "tp": 5,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "trousers": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "shorts": {
+                      "precision": 0.7,
+                      "recall": 1.0,
+                      "f1": 0.8235294117647058,
+                      "false_missing_rate": 0.6,
+                      "balanced_accuracy": 0.7,
+                      "tp": 7,
+                      "fp": 3,
+                      "fn": 0
+                    },
+                    "sweater": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 1
+                    },
+                    "jacket": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.08333333333333333,
+                      "balanced_accuracy": 0.4583333333333333,
+                      "tp": 0,
+                      "fp": 1,
+                      "fn": 0
+                    },
+                    "socks": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "underwear": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "shoes": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    }
+                  }
+                }
+              },
+              "arrangement": {
+                "flat": {
+                  "photos": 2,
+                  "precision": 0.6666666666666666,
+                  "recall": 0.6666666666666666,
+                  "f1": 0.6666666666666666,
+                  "false_missing_rate": 0.09090909090909091,
+                  "balanced_accuracy": 0.7878787878787878,
+                  "per_item": {
+                    "t_shirt": {
+                      "precision": 1.0,
+                      "recall": 1.0,
+                      "f1": 1.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 1.0,
+                      "tp": 1,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "trousers": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "shorts": {
+                      "precision": 0.5,
+                      "recall": 1.0,
+                      "f1": 0.6666666666666666,
+                      "false_missing_rate": 1.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 1,
+                      "fp": 1,
+                      "fn": 0
+                    },
+                    "sweater": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 1
+                    },
+                    "jacket": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "socks": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "underwear": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "shoes": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    }
+                  }
+                },
+                "overlap": {
+                  "photos": 10,
+                  "precision": 0.7692307692307693,
+                  "recall": 1.0,
+                  "f1": 0.8695652173913043,
+                  "false_missing_rate": 0.05,
+                  "balanced_accuracy": 0.975,
+                  "per_item": {
+                    "t_shirt": {
+                      "precision": 1.0,
+                      "recall": 1.0,
+                      "f1": 1.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 1.0,
+                      "tp": 4,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "trousers": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "shorts": {
+                      "precision": 0.75,
+                      "recall": 1.0,
+                      "f1": 0.8571428571428571,
+                      "false_missing_rate": 0.5,
+                      "balanced_accuracy": 0.75,
+                      "tp": 6,
+                      "fp": 2,
+                      "fn": 0
+                    },
+                    "sweater": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "jacket": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.1,
+                      "balanced_accuracy": 0.45,
+                      "tp": 0,
+                      "fp": 1,
+                      "fn": 0
+                    },
+                    "socks": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "underwear": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "shoes": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "seed": 1,
+            "metrics": {
+              "macro_precision": 0.2125,
+              "macro_recall": 0.25,
+              "macro_f1": 0.22794117647058823,
+              "macro_false_missing_rate": 0.08541666666666667,
+              "macro_balanced_accuracy": 0.5822916666666667,
+              "micro_precision": 0.75,
+              "micro_recall": 0.9230769230769231,
+              "micro_f1": 0.8275862068965517,
+              "micro_false_missing_rate": 0.056338028169014086,
+              "micro_balanced_accuracy": 0.9333694474539546,
+              "photos_all_correct": 0.5833333333333334,
+              "photos_with_false_alarm": 0.3333333333333333
+            },
+            "per_item": {
+              "t_shirt": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 1.0,
+                "tp": 5,
+                "fp": 0,
+                "fn": 0
+              },
+              "trousers": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "tp": 0,
+                "fp": 0,
+                "fn": 0
+              },
+              "shorts": {
+                "precision": 0.7,
+                "recall": 1.0,
+                "f1": 0.8235294117647058,
+                "false_missing_rate": 0.6,
+                "balanced_accuracy": 0.7,
+                "tp": 7,
+                "fp": 3,
+                "fn": 0
+              },
+              "sweater": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "tp": 0,
+                "fp": 0,
+                "fn": 1
+              },
+              "jacket": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_missing_rate": 0.08333333333333333,
+                "balanced_accuracy": 0.4583333333333333,
+                "tp": 0,
+                "fp": 1,
+                "fn": 0
+              },
+              "socks": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "tp": 0,
+                "fp": 0,
+                "fn": 0
+              },
+              "underwear": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "tp": 0,
+                "fp": 0,
+                "fn": 0
+              },
+              "shoes": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "tp": 0,
+                "fp": 0,
+                "fn": 0
+              }
+            },
+            "groups": {
+              "kit_id": {
+                "session1": {
+                  "photos": 12,
+                  "precision": 0.75,
+                  "recall": 0.9230769230769231,
+                  "f1": 0.8275862068965517,
+                  "false_missing_rate": 0.056338028169014086,
+                  "balanced_accuracy": 0.9333694474539546,
+                  "per_item": {
+                    "t_shirt": {
+                      "precision": 1.0,
+                      "recall": 1.0,
+                      "f1": 1.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 1.0,
+                      "tp": 5,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "trousers": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "shorts": {
+                      "precision": 0.7,
+                      "recall": 1.0,
+                      "f1": 0.8235294117647058,
+                      "false_missing_rate": 0.6,
+                      "balanced_accuracy": 0.7,
+                      "tp": 7,
+                      "fp": 3,
+                      "fn": 0
+                    },
+                    "sweater": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 1
+                    },
+                    "jacket": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.08333333333333333,
+                      "balanced_accuracy": 0.4583333333333333,
+                      "tp": 0,
+                      "fp": 1,
+                      "fn": 0
+                    },
+                    "socks": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "underwear": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "shoes": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    }
+                  }
+                }
+              },
+              "arrangement": {
+                "flat": {
+                  "photos": 2,
+                  "precision": 0.6666666666666666,
+                  "recall": 0.6666666666666666,
+                  "f1": 0.6666666666666666,
+                  "false_missing_rate": 0.09090909090909091,
+                  "balanced_accuracy": 0.7878787878787878,
+                  "per_item": {
+                    "t_shirt": {
+                      "precision": 1.0,
+                      "recall": 1.0,
+                      "f1": 1.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 1.0,
+                      "tp": 1,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "trousers": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "shorts": {
+                      "precision": 0.5,
+                      "recall": 1.0,
+                      "f1": 0.6666666666666666,
+                      "false_missing_rate": 1.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 1,
+                      "fp": 1,
+                      "fn": 0
+                    },
+                    "sweater": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 1
+                    },
+                    "jacket": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "socks": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "underwear": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "shoes": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    }
+                  }
+                },
+                "overlap": {
+                  "photos": 10,
+                  "precision": 0.7692307692307693,
+                  "recall": 1.0,
+                  "f1": 0.8695652173913043,
+                  "false_missing_rate": 0.05,
+                  "balanced_accuracy": 0.975,
+                  "per_item": {
+                    "t_shirt": {
+                      "precision": 1.0,
+                      "recall": 1.0,
+                      "f1": 1.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 1.0,
+                      "tp": 4,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "trousers": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "shorts": {
+                      "precision": 0.75,
+                      "recall": 1.0,
+                      "f1": 0.8571428571428571,
+                      "false_missing_rate": 0.5,
+                      "balanced_accuracy": 0.75,
+                      "tp": 6,
+                      "fp": 2,
+                      "fn": 0
+                    },
+                    "sweater": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "jacket": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.1,
+                      "balanced_accuracy": 0.45,
+                      "tp": 0,
+                      "fp": 1,
+                      "fn": 0
+                    },
+                    "socks": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "underwear": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "shoes": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "seed": 2,
+            "metrics": {
+              "macro_precision": 0.2125,
+              "macro_recall": 0.25,
+              "macro_f1": 0.22794117647058823,
+              "macro_false_missing_rate": 0.08541666666666667,
+              "macro_balanced_accuracy": 0.5822916666666667,
+              "micro_precision": 0.75,
+              "micro_recall": 0.9230769230769231,
+              "micro_f1": 0.8275862068965517,
+              "micro_false_missing_rate": 0.056338028169014086,
+              "micro_balanced_accuracy": 0.9333694474539546,
+              "photos_all_correct": 0.5833333333333334,
+              "photos_with_false_alarm": 0.3333333333333333
+            },
+            "per_item": {
+              "t_shirt": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 1.0,
+                "tp": 5,
+                "fp": 0,
+                "fn": 0
+              },
+              "trousers": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "tp": 0,
+                "fp": 0,
+                "fn": 0
+              },
+              "shorts": {
+                "precision": 0.7,
+                "recall": 1.0,
+                "f1": 0.8235294117647058,
+                "false_missing_rate": 0.6,
+                "balanced_accuracy": 0.7,
+                "tp": 7,
+                "fp": 3,
+                "fn": 0
+              },
+              "sweater": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "tp": 0,
+                "fp": 0,
+                "fn": 1
+              },
+              "jacket": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_missing_rate": 0.08333333333333333,
+                "balanced_accuracy": 0.4583333333333333,
+                "tp": 0,
+                "fp": 1,
+                "fn": 0
+              },
+              "socks": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "tp": 0,
+                "fp": 0,
+                "fn": 0
+              },
+              "underwear": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "tp": 0,
+                "fp": 0,
+                "fn": 0
+              },
+              "shoes": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "tp": 0,
+                "fp": 0,
+                "fn": 0
+              }
+            },
+            "groups": {
+              "kit_id": {
+                "session1": {
+                  "photos": 12,
+                  "precision": 0.75,
+                  "recall": 0.9230769230769231,
+                  "f1": 0.8275862068965517,
+                  "false_missing_rate": 0.056338028169014086,
+                  "balanced_accuracy": 0.9333694474539546,
+                  "per_item": {
+                    "t_shirt": {
+                      "precision": 1.0,
+                      "recall": 1.0,
+                      "f1": 1.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 1.0,
+                      "tp": 5,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "trousers": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "shorts": {
+                      "precision": 0.7,
+                      "recall": 1.0,
+                      "f1": 0.8235294117647058,
+                      "false_missing_rate": 0.6,
+                      "balanced_accuracy": 0.7,
+                      "tp": 7,
+                      "fp": 3,
+                      "fn": 0
+                    },
+                    "sweater": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 1
+                    },
+                    "jacket": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.08333333333333333,
+                      "balanced_accuracy": 0.4583333333333333,
+                      "tp": 0,
+                      "fp": 1,
+                      "fn": 0
+                    },
+                    "socks": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "underwear": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "shoes": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    }
+                  }
+                }
+              },
+              "arrangement": {
+                "flat": {
+                  "photos": 2,
+                  "precision": 0.6666666666666666,
+                  "recall": 0.6666666666666666,
+                  "f1": 0.6666666666666666,
+                  "false_missing_rate": 0.09090909090909091,
+                  "balanced_accuracy": 0.7878787878787878,
+                  "per_item": {
+                    "t_shirt": {
+                      "precision": 1.0,
+                      "recall": 1.0,
+                      "f1": 1.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 1.0,
+                      "tp": 1,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "trousers": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "shorts": {
+                      "precision": 0.5,
+                      "recall": 1.0,
+                      "f1": 0.6666666666666666,
+                      "false_missing_rate": 1.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 1,
+                      "fp": 1,
+                      "fn": 0
+                    },
+                    "sweater": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 1
+                    },
+                    "jacket": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "socks": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "underwear": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "shoes": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    }
+                  }
+                },
+                "overlap": {
+                  "photos": 10,
+                  "precision": 0.7692307692307693,
+                  "recall": 1.0,
+                  "f1": 0.8695652173913043,
+                  "false_missing_rate": 0.05,
+                  "balanced_accuracy": 0.975,
+                  "per_item": {
+                    "t_shirt": {
+                      "precision": 1.0,
+                      "recall": 1.0,
+                      "f1": 1.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 1.0,
+                      "tp": 4,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "trousers": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "shorts": {
+                      "precision": 0.75,
+                      "recall": 1.0,
+                      "f1": 0.8571428571428571,
+                      "false_missing_rate": 0.5,
+                      "balanced_accuracy": 0.75,
+                      "tp": 6,
+                      "fp": 2,
+                      "fn": 0
+                    },
+                    "sweater": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "jacket": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.1,
+                      "balanced_accuracy": 0.45,
+                      "tp": 0,
+                      "fp": 1,
+                      "fn": 0
+                    },
+                    "socks": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "underwear": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "shoes": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "mean": {
+          "macro_precision": 0.2125,
+          "macro_recall": 0.25,
+          "macro_f1": 0.22794117647058823,
+          "macro_false_missing_rate": 0.08541666666666665,
+          "macro_balanced_accuracy": 0.5822916666666667,
+          "micro_precision": 0.75,
+          "micro_recall": 0.923076923076923,
+          "micro_f1": 0.8275862068965517,
+          "micro_false_missing_rate": 0.056338028169014086,
+          "micro_balanced_accuracy": 0.9333694474539546,
+          "photos_all_correct": 0.5833333333333334,
+          "photos_with_false_alarm": 0.3333333333333333
+        },
+        "std": {
+          "macro_precision": 0.0,
+          "macro_recall": 0.0,
+          "macro_f1": 0.0,
+          "macro_false_missing_rate": 1.3877787807814457e-17,
+          "macro_balanced_accuracy": 0.0,
+          "micro_precision": 0.0,
+          "micro_recall": 1.1102230246251565e-16,
+          "micro_f1": 0.0,
+          "micro_false_missing_rate": 0.0,
+          "micro_balanced_accuracy": 0.0,
+          "photos_all_correct": 0.0,
+          "photos_with_false_alarm": 0.0
+        }
+      },
+      "cnn": {
+        "seeds": [
+          {
+            "seed": 0,
+            "metrics": {
+              "macro_precision": 0.19345238095238096,
+              "macro_recall": 0.2142857142857143,
+              "macro_f1": 0.20292207792207792,
+              "macro_false_missing_rate": 0.09910714285714287,
+              "macro_balanced_accuracy": 0.5575892857142858,
+              "micro_precision": 0.625,
+              "micro_recall": 0.7692307692307693,
+              "micro_f1": 0.6896551724137931,
+              "micro_false_missing_rate": 0.08450704225352113,
+              "micro_balanced_accuracy": 0.8423618634886241,
+              "photos_all_correct": 0.3333333333333333,
+              "photos_with_false_alarm": 0.5
+            },
+            "per_item": {
+              "t_shirt": {
+                "precision": 0.8333333333333334,
+                "recall": 1.0,
+                "f1": 0.9090909090909091,
+                "false_missing_rate": 0.14285714285714285,
+                "balanced_accuracy": 0.9285714285714286,
+                "tp": 5,
+                "fp": 1,
+                "fn": 0
+              },
+              "trousers": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "tp": 0,
+                "fp": 0,
+                "fn": 0
+              },
+              "shorts": {
+                "precision": 0.7142857142857143,
+                "recall": 0.7142857142857143,
+                "f1": 0.7142857142857143,
+                "false_missing_rate": 0.4,
+                "balanced_accuracy": 0.6571428571428573,
+                "tp": 5,
+                "fp": 2,
+                "fn": 2
+              },
+              "sweater": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "tp": 0,
+                "fp": 0,
+                "fn": 1
+              },
+              "jacket": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_missing_rate": 0.25,
+                "balanced_accuracy": 0.375,
+                "tp": 0,
+                "fp": 3,
+                "fn": 0
+              },
+              "socks": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "tp": 0,
+                "fp": 0,
+                "fn": 0
+              },
+              "underwear": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "tp": 0,
+                "fp": 0,
+                "fn": 0
+              },
+              "shoes": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "tp": 0,
+                "fp": 0,
+                "fn": 0
+              }
+            },
+            "groups": {
+              "kit_id": {
+                "session1": {
+                  "photos": 12,
+                  "precision": 0.625,
+                  "recall": 0.7692307692307693,
+                  "f1": 0.6896551724137931,
+                  "false_missing_rate": 0.08450704225352113,
+                  "balanced_accuracy": 0.8423618634886241,
+                  "per_item": {
+                    "t_shirt": {
+                      "precision": 0.8333333333333334,
+                      "recall": 1.0,
+                      "f1": 0.9090909090909091,
+                      "false_missing_rate": 0.14285714285714285,
+                      "balanced_accuracy": 0.9285714285714286,
+                      "tp": 5,
+                      "fp": 1,
+                      "fn": 0
+                    },
+                    "trousers": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "shorts": {
+                      "precision": 0.7142857142857143,
+                      "recall": 0.7142857142857143,
+                      "f1": 0.7142857142857143,
+                      "false_missing_rate": 0.4,
+                      "balanced_accuracy": 0.6571428571428573,
+                      "tp": 5,
+                      "fp": 2,
+                      "fn": 2
+                    },
+                    "sweater": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 1
+                    },
+                    "jacket": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.25,
+                      "balanced_accuracy": 0.375,
+                      "tp": 0,
+                      "fp": 3,
+                      "fn": 0
+                    },
+                    "socks": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "underwear": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "shoes": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    }
+                  }
+                }
+              },
+              "arrangement": {
+                "flat": {
+                  "photos": 2,
+                  "precision": 0.5,
+                  "recall": 0.3333333333333333,
+                  "f1": 0.4,
+                  "false_missing_rate": 0.09090909090909091,
+                  "balanced_accuracy": 0.6212121212121212,
+                  "per_item": {
+                    "t_shirt": {
+                      "precision": 1.0,
+                      "recall": 1.0,
+                      "f1": 1.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 1.0,
+                      "tp": 1,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "trousers": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "shorts": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 1.0,
+                      "balanced_accuracy": 0.0,
+                      "tp": 0,
+                      "fp": 1,
+                      "fn": 1
+                    },
+                    "sweater": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 1
+                    },
+                    "jacket": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "socks": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "underwear": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "shoes": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    }
+                  }
+                },
+                "overlap": {
+                  "photos": 10,
+                  "precision": 0.6428571428571429,
+                  "recall": 0.9,
+                  "f1": 0.75,
+                  "false_missing_rate": 0.08333333333333333,
+                  "balanced_accuracy": 0.9083333333333333,
+                  "per_item": {
+                    "t_shirt": {
+                      "precision": 0.8,
+                      "recall": 1.0,
+                      "f1": 0.888888888888889,
+                      "false_missing_rate": 0.16666666666666666,
+                      "balanced_accuracy": 0.9166666666666666,
+                      "tp": 4,
+                      "fp": 1,
+                      "fn": 0
+                    },
+                    "trousers": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "shorts": {
+                      "precision": 0.8333333333333334,
+                      "recall": 0.8333333333333334,
+                      "f1": 0.8333333333333334,
+                      "false_missing_rate": 0.25,
+                      "balanced_accuracy": 0.7916666666666667,
+                      "tp": 5,
+                      "fp": 1,
+                      "fn": 1
+                    },
+                    "sweater": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "jacket": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.3,
+                      "balanced_accuracy": 0.35,
+                      "tp": 0,
+                      "fp": 3,
+                      "fn": 0
+                    },
+                    "socks": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "underwear": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "shoes": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "seed": 1,
+            "metrics": {
+              "macro_precision": 0.19791666666666669,
+              "macro_recall": 0.175,
+              "macro_f1": 0.16353383458646617,
+              "macro_false_missing_rate": 0.16666666666666666,
+              "macro_balanced_accuracy": 0.5041666666666667,
+              "micro_precision": 0.5,
+              "micro_recall": 0.6923076923076923,
+              "micro_f1": 0.5806451612903226,
+              "micro_false_missing_rate": 0.1267605633802817,
+              "micro_balanced_accuracy": 0.7827735644637053,
+              "photos_all_correct": 0.16666666666666666,
+              "photos_with_false_alarm": 0.5833333333333334
+            },
+            "per_item": {
+              "t_shirt": {
+                "precision": 1.0,
+                "recall": 0.4,
+                "f1": 0.5714285714285715,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.7,
+                "tp": 2,
+                "fp": 0,
+                "fn": 3
+              },
+              "trousers": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "tp": 0,
+                "fp": 0,
+                "fn": 0
+              },
+              "shorts": {
+                "precision": 0.5833333333333334,
+                "recall": 1.0,
+                "f1": 0.7368421052631579,
+                "false_missing_rate": 1.0,
+                "balanced_accuracy": 0.5,
+                "tp": 7,
+                "fp": 5,
+                "fn": 0
+              },
+              "sweater": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "tp": 0,
+                "fp": 0,
+                "fn": 1
+              },
+              "jacket": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_missing_rate": 0.3333333333333333,
+                "balanced_accuracy": 0.33333333333333337,
+                "tp": 0,
+                "fp": 4,
+                "fn": 0
+              },
+              "socks": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "tp": 0,
+                "fp": 0,
+                "fn": 0
+              },
+              "underwear": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "tp": 0,
+                "fp": 0,
+                "fn": 0
+              },
+              "shoes": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "tp": 0,
+                "fp": 0,
+                "fn": 0
+              }
+            },
+            "groups": {
+              "kit_id": {
+                "session1": {
+                  "photos": 12,
+                  "precision": 0.5,
+                  "recall": 0.6923076923076923,
+                  "f1": 0.5806451612903226,
+                  "false_missing_rate": 0.1267605633802817,
+                  "balanced_accuracy": 0.7827735644637053,
+                  "per_item": {
+                    "t_shirt": {
+                      "precision": 1.0,
+                      "recall": 0.4,
+                      "f1": 0.5714285714285715,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.7,
+                      "tp": 2,
+                      "fp": 0,
+                      "fn": 3
+                    },
+                    "trousers": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "shorts": {
+                      "precision": 0.5833333333333334,
+                      "recall": 1.0,
+                      "f1": 0.7368421052631579,
+                      "false_missing_rate": 1.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 7,
+                      "fp": 5,
+                      "fn": 0
+                    },
+                    "sweater": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 1
+                    },
+                    "jacket": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.3333333333333333,
+                      "balanced_accuracy": 0.33333333333333337,
+                      "tp": 0,
+                      "fp": 4,
+                      "fn": 0
+                    },
+                    "socks": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "underwear": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "shoes": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    }
+                  }
+                }
+              },
+              "arrangement": {
+                "flat": {
+                  "photos": 2,
+                  "precision": 0.6666666666666666,
+                  "recall": 0.6666666666666666,
+                  "f1": 0.6666666666666666,
+                  "false_missing_rate": 0.09090909090909091,
+                  "balanced_accuracy": 0.7878787878787878,
+                  "per_item": {
+                    "t_shirt": {
+                      "precision": 1.0,
+                      "recall": 1.0,
+                      "f1": 1.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 1.0,
+                      "tp": 1,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "trousers": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "shorts": {
+                      "precision": 0.5,
+                      "recall": 1.0,
+                      "f1": 0.6666666666666666,
+                      "false_missing_rate": 1.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 1,
+                      "fp": 1,
+                      "fn": 0
+                    },
+                    "sweater": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 1
+                    },
+                    "jacket": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "socks": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "underwear": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "shoes": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    }
+                  }
+                },
+                "overlap": {
+                  "photos": 10,
+                  "precision": 0.4666666666666667,
+                  "recall": 0.7,
+                  "f1": 0.56,
+                  "false_missing_rate": 0.13333333333333333,
+                  "balanced_accuracy": 0.7833333333333333,
+                  "per_item": {
+                    "t_shirt": {
+                      "precision": 1.0,
+                      "recall": 0.25,
+                      "f1": 0.4,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.625,
+                      "tp": 1,
+                      "fp": 0,
+                      "fn": 3
+                    },
+                    "trousers": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "shorts": {
+                      "precision": 0.6,
+                      "recall": 1.0,
+                      "f1": 0.7499999999999999,
+                      "false_missing_rate": 1.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 6,
+                      "fp": 4,
+                      "fn": 0
+                    },
+                    "sweater": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "jacket": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.4,
+                      "balanced_accuracy": 0.3,
+                      "tp": 0,
+                      "fp": 4,
+                      "fn": 0
+                    },
+                    "socks": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "underwear": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "shoes": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "seed": 2,
+            "metrics": {
+              "macro_precision": 0.19791666666666669,
+              "macro_recall": 0.25,
+              "macro_f1": 0.21710526315789475,
+              "macro_false_missing_rate": 0.1875,
+              "macro_balanced_accuracy": 0.53125,
+              "micro_precision": 0.5217391304347826,
+              "micro_recall": 0.9230769230769231,
+              "micro_f1": 0.6666666666666666,
+              "micro_false_missing_rate": 0.15492957746478872,
+              "micro_balanced_accuracy": 0.8840736728060672,
+              "photos_all_correct": 0.5,
+              "photos_with_false_alarm": 0.4166666666666667
+            },
+            "per_item": {
+              "t_shirt": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 1.0,
+                "tp": 5,
+                "fp": 0,
+                "fn": 0
+              },
+              "trousers": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "tp": 0,
+                "fp": 0,
+                "fn": 0
+              },
+              "shorts": {
+                "precision": 0.5833333333333334,
+                "recall": 1.0,
+                "f1": 0.7368421052631579,
+                "false_missing_rate": 1.0,
+                "balanced_accuracy": 0.5,
+                "tp": 7,
+                "fp": 5,
+                "fn": 0
+              },
+              "sweater": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "tp": 0,
+                "fp": 0,
+                "fn": 1
+              },
+              "jacket": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_missing_rate": 0.3333333333333333,
+                "balanced_accuracy": 0.33333333333333337,
+                "tp": 0,
+                "fp": 4,
+                "fn": 0
+              },
+              "socks": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "tp": 0,
+                "fp": 0,
+                "fn": 0
+              },
+              "underwear": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "tp": 0,
+                "fp": 0,
+                "fn": 0
+              },
+              "shoes": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_missing_rate": 0.16666666666666666,
+                "balanced_accuracy": 0.4166666666666667,
+                "tp": 0,
+                "fp": 2,
+                "fn": 0
+              }
+            },
+            "groups": {
+              "kit_id": {
+                "session1": {
+                  "photos": 12,
+                  "precision": 0.5217391304347826,
+                  "recall": 0.9230769230769231,
+                  "f1": 0.6666666666666666,
+                  "false_missing_rate": 0.15492957746478872,
+                  "balanced_accuracy": 0.8840736728060672,
+                  "per_item": {
+                    "t_shirt": {
+                      "precision": 1.0,
+                      "recall": 1.0,
+                      "f1": 1.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 1.0,
+                      "tp": 5,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "trousers": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "shorts": {
+                      "precision": 0.5833333333333334,
+                      "recall": 1.0,
+                      "f1": 0.7368421052631579,
+                      "false_missing_rate": 1.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 7,
+                      "fp": 5,
+                      "fn": 0
+                    },
+                    "sweater": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 1
+                    },
+                    "jacket": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.3333333333333333,
+                      "balanced_accuracy": 0.33333333333333337,
+                      "tp": 0,
+                      "fp": 4,
+                      "fn": 0
+                    },
+                    "socks": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "underwear": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "shoes": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.16666666666666666,
+                      "balanced_accuracy": 0.4166666666666667,
+                      "tp": 0,
+                      "fp": 2,
+                      "fn": 0
+                    }
+                  }
+                }
+              },
+              "arrangement": {
+                "flat": {
+                  "photos": 2,
+                  "precision": 0.5,
+                  "recall": 0.6666666666666666,
+                  "f1": 0.5714285714285714,
+                  "false_missing_rate": 0.18181818181818182,
+                  "balanced_accuracy": 0.7424242424242423,
+                  "per_item": {
+                    "t_shirt": {
+                      "precision": 1.0,
+                      "recall": 1.0,
+                      "f1": 1.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 1.0,
+                      "tp": 1,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "trousers": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "shorts": {
+                      "precision": 0.5,
+                      "recall": 1.0,
+                      "f1": 0.6666666666666666,
+                      "false_missing_rate": 1.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 1,
+                      "fp": 1,
+                      "fn": 0
+                    },
+                    "sweater": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 1
+                    },
+                    "jacket": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "socks": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "underwear": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "shoes": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.5,
+                      "balanced_accuracy": 0.25,
+                      "tp": 0,
+                      "fp": 1,
+                      "fn": 0
+                    }
+                  }
+                },
+                "overlap": {
+                  "photos": 10,
+                  "precision": 0.5263157894736842,
+                  "recall": 1.0,
+                  "f1": 0.6896551724137931,
+                  "false_missing_rate": 0.15,
+                  "balanced_accuracy": 0.925,
+                  "per_item": {
+                    "t_shirt": {
+                      "precision": 1.0,
+                      "recall": 1.0,
+                      "f1": 1.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 1.0,
+                      "tp": 4,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "trousers": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "shorts": {
+                      "precision": 0.6,
+                      "recall": 1.0,
+                      "f1": 0.7499999999999999,
+                      "false_missing_rate": 1.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 6,
+                      "fp": 4,
+                      "fn": 0
+                    },
+                    "sweater": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "jacket": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.4,
+                      "balanced_accuracy": 0.3,
+                      "tp": 0,
+                      "fp": 4,
+                      "fn": 0
+                    },
+                    "socks": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "underwear": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "shoes": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.1,
+                      "balanced_accuracy": 0.45,
+                      "tp": 0,
+                      "fp": 1,
+                      "fn": 0
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "mean": {
+          "macro_precision": 0.19642857142857148,
+          "macro_recall": 0.2130952380952381,
+          "macro_f1": 0.19452039188881295,
+          "macro_false_missing_rate": 0.15109126984126983,
+          "macro_balanced_accuracy": 0.5310019841269842,
+          "micro_precision": 0.5489130434782609,
+          "micro_recall": 0.794871794871795,
+          "micro_f1": 0.6456556667902608,
+          "micro_false_missing_rate": 0.1220657276995305,
+          "micro_balanced_accuracy": 0.8364030335861322,
+          "photos_all_correct": 0.3333333333333333,
+          "photos_with_false_alarm": 0.5000000000000001
+        },
+        "std": {
+          "macro_precision": 0.0021044844678171112,
+          "macro_recall": 0.03063019126254431,
+          "macro_f1": 0.022662976208596086,
+          "macro_false_missing_rate": 0.03772946715915668,
+          "macro_balanced_accuracy": 0.0218103979847795,
+          "micro_precision": 0.054528684577146415,
+          "micro_recall": 0.09593993299420366,
+          "micro_f1": 0.046917603079864284,
+          "micro_false_missing_rate": 0.02894091081206092,
+          "micro_balanced_accuracy": 0.041569690303542794,
+          "photos_all_correct": 0.13608276348795434,
+          "photos_with_false_alarm": 0.06804138174397717
+        }
+      },
+      "cnn_own_photos_only": {
+        "seeds": [
+          {
+            "seed": 0,
+            "metrics": {
+              "macro_precision": 0.10714285714285714,
+              "macro_recall": 0.10714285714285714,
+              "macro_f1": 0.10714285714285714,
+              "macro_false_missing_rate": 0.025,
+              "macro_balanced_accuracy": 0.5410714285714286,
+              "micro_precision": 0.8571428571428571,
+              "micro_recall": 0.46153846153846156,
+              "micro_f1": 0.6,
+              "micro_false_missing_rate": 0.014084507042253521,
+              "micro_balanced_accuracy": 0.7237269772481041,
+              "photos_all_correct": 0.5,
+              "photos_with_false_alarm": 0.08333333333333333
+            },
+            "per_item": {
+              "t_shirt": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "tp": 0,
+                "fp": 0,
+                "fn": 5
+              },
+              "trousers": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "tp": 0,
+                "fp": 0,
+                "fn": 0
+              },
+              "shorts": {
+                "precision": 0.8571428571428571,
+                "recall": 0.8571428571428571,
+                "f1": 0.8571428571428571,
+                "false_missing_rate": 0.2,
+                "balanced_accuracy": 0.8285714285714286,
+                "tp": 6,
+                "fp": 1,
+                "fn": 1
+              },
+              "sweater": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "tp": 0,
+                "fp": 0,
+                "fn": 1
+              },
+              "jacket": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "tp": 0,
+                "fp": 0,
+                "fn": 0
+              },
+              "socks": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "tp": 0,
+                "fp": 0,
+                "fn": 0
+              },
+              "underwear": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "tp": 0,
+                "fp": 0,
+                "fn": 0
+              },
+              "shoes": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "tp": 0,
+                "fp": 0,
+                "fn": 0
+              }
+            },
+            "groups": {
+              "kit_id": {
+                "session1": {
+                  "photos": 12,
+                  "precision": 0.8571428571428571,
+                  "recall": 0.46153846153846156,
+                  "f1": 0.6,
+                  "false_missing_rate": 0.014084507042253521,
+                  "balanced_accuracy": 0.7237269772481041,
+                  "per_item": {
+                    "t_shirt": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 5
+                    },
+                    "trousers": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "shorts": {
+                      "precision": 0.8571428571428571,
+                      "recall": 0.8571428571428571,
+                      "f1": 0.8571428571428571,
+                      "false_missing_rate": 0.2,
+                      "balanced_accuracy": 0.8285714285714286,
+                      "tp": 6,
+                      "fp": 1,
+                      "fn": 1
+                    },
+                    "sweater": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 1
+                    },
+                    "jacket": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "socks": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "underwear": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "shoes": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    }
+                  }
+                }
+              },
+              "arrangement": {
+                "flat": {
+                  "photos": 2,
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "false_missing_rate": 0.09090909090909091,
+                  "balanced_accuracy": 0.45454545454545453,
+                  "per_item": {
+                    "t_shirt": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 1
+                    },
+                    "trousers": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "shorts": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 1.0,
+                      "balanced_accuracy": 0.0,
+                      "tp": 0,
+                      "fp": 1,
+                      "fn": 1
+                    },
+                    "sweater": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 1
+                    },
+                    "jacket": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "socks": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "underwear": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "shoes": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    }
+                  }
+                },
+                "overlap": {
+                  "photos": 10,
+                  "precision": 1.0,
+                  "recall": 0.6,
+                  "f1": 0.75,
+                  "false_missing_rate": 0.0,
+                  "balanced_accuracy": 0.8,
+                  "per_item": {
+                    "t_shirt": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 4
+                    },
+                    "trousers": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "shorts": {
+                      "precision": 1.0,
+                      "recall": 1.0,
+                      "f1": 1.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 1.0,
+                      "tp": 6,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "sweater": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "jacket": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "socks": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "underwear": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "shoes": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "seed": 1,
+            "metrics": {
+              "macro_precision": 0.16249999999999998,
+              "macro_recall": 0.2,
+              "macro_f1": 0.1779411764705882,
+              "macro_false_missing_rate": 0.11071428571428571,
+              "macro_balanced_accuracy": 0.5446428571428571,
+              "micro_precision": 0.6666666666666666,
+              "micro_recall": 0.7692307692307693,
+              "micro_f1": 0.7142857142857143,
+              "micro_false_missing_rate": 0.07042253521126761,
+              "micro_balanced_accuracy": 0.8494041170097508,
+              "photos_all_correct": 0.3333333333333333,
+              "photos_with_false_alarm": 0.4166666666666667
+            },
+            "per_item": {
+              "t_shirt": {
+                "precision": 0.6,
+                "recall": 0.6,
+                "f1": 0.6,
+                "false_missing_rate": 0.2857142857142857,
+                "balanced_accuracy": 0.6571428571428573,
+                "tp": 3,
+                "fp": 2,
+                "fn": 2
+              },
+              "trousers": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "tp": 0,
+                "fp": 0,
+                "fn": 0
+              },
+              "shorts": {
+                "precision": 0.7,
+                "recall": 1.0,
+                "f1": 0.8235294117647058,
+                "false_missing_rate": 0.6,
+                "balanced_accuracy": 0.7,
+                "tp": 7,
+                "fp": 3,
+                "fn": 0
+              },
+              "sweater": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "tp": 0,
+                "fp": 0,
+                "fn": 1
+              },
+              "jacket": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "tp": 0,
+                "fp": 0,
+                "fn": 0
+              },
+              "socks": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "tp": 0,
+                "fp": 0,
+                "fn": 0
+              },
+              "underwear": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "tp": 0,
+                "fp": 0,
+                "fn": 0
+              },
+              "shoes": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "tp": 0,
+                "fp": 0,
+                "fn": 0
+              }
+            },
+            "groups": {
+              "kit_id": {
+                "session1": {
+                  "photos": 12,
+                  "precision": 0.6666666666666666,
+                  "recall": 0.7692307692307693,
+                  "f1": 0.7142857142857143,
+                  "false_missing_rate": 0.07042253521126761,
+                  "balanced_accuracy": 0.8494041170097508,
+                  "per_item": {
+                    "t_shirt": {
+                      "precision": 0.6,
+                      "recall": 0.6,
+                      "f1": 0.6,
+                      "false_missing_rate": 0.2857142857142857,
+                      "balanced_accuracy": 0.6571428571428573,
+                      "tp": 3,
+                      "fp": 2,
+                      "fn": 2
+                    },
+                    "trousers": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "shorts": {
+                      "precision": 0.7,
+                      "recall": 1.0,
+                      "f1": 0.8235294117647058,
+                      "false_missing_rate": 0.6,
+                      "balanced_accuracy": 0.7,
+                      "tp": 7,
+                      "fp": 3,
+                      "fn": 0
+                    },
+                    "sweater": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 1
+                    },
+                    "jacket": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "socks": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "underwear": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "shoes": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    }
+                  }
+                }
+              },
+              "arrangement": {
+                "flat": {
+                  "photos": 2,
+                  "precision": 0.6666666666666666,
+                  "recall": 0.6666666666666666,
+                  "f1": 0.6666666666666666,
+                  "false_missing_rate": 0.09090909090909091,
+                  "balanced_accuracy": 0.7878787878787878,
+                  "per_item": {
+                    "t_shirt": {
+                      "precision": 1.0,
+                      "recall": 1.0,
+                      "f1": 1.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 1.0,
+                      "tp": 1,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "trousers": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "shorts": {
+                      "precision": 0.5,
+                      "recall": 1.0,
+                      "f1": 0.6666666666666666,
+                      "false_missing_rate": 1.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 1,
+                      "fp": 1,
+                      "fn": 0
+                    },
+                    "sweater": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 1
+                    },
+                    "jacket": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "socks": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "underwear": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "shoes": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    }
+                  }
+                },
+                "overlap": {
+                  "photos": 10,
+                  "precision": 0.6666666666666666,
+                  "recall": 0.8,
+                  "f1": 0.7272727272727273,
+                  "false_missing_rate": 0.06666666666666667,
+                  "balanced_accuracy": 0.8666666666666667,
+                  "per_item": {
+                    "t_shirt": {
+                      "precision": 0.5,
+                      "recall": 0.5,
+                      "f1": 0.5,
+                      "false_missing_rate": 0.3333333333333333,
+                      "balanced_accuracy": 0.5833333333333334,
+                      "tp": 2,
+                      "fp": 2,
+                      "fn": 2
+                    },
+                    "trousers": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "shorts": {
+                      "precision": 0.75,
+                      "recall": 1.0,
+                      "f1": 0.8571428571428571,
+                      "false_missing_rate": 0.5,
+                      "balanced_accuracy": 0.75,
+                      "tp": 6,
+                      "fp": 2,
+                      "fn": 0
+                    },
+                    "sweater": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "jacket": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "socks": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "underwear": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "shoes": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "seed": 2,
+            "metrics": {
+              "macro_precision": 0.10416666666666667,
+              "macro_recall": 0.08928571428571429,
+              "macro_f1": 0.09615384615384615,
+              "macro_false_missing_rate": 0.025,
+              "macro_balanced_accuracy": 0.5321428571428571,
+              "micro_precision": 0.8333333333333334,
+              "micro_recall": 0.38461538461538464,
+              "micro_f1": 0.5263157894736842,
+              "micro_false_missing_rate": 0.014084507042253521,
+              "micro_balanced_accuracy": 0.6852654387865655,
+              "photos_all_correct": 0.3333333333333333,
+              "photos_with_false_alarm": 0.08333333333333333
+            },
+            "per_item": {
+              "t_shirt": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "tp": 0,
+                "fp": 0,
+                "fn": 5
+              },
+              "trousers": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "tp": 0,
+                "fp": 0,
+                "fn": 0
+              },
+              "shorts": {
+                "precision": 0.8333333333333334,
+                "recall": 0.7142857142857143,
+                "f1": 0.7692307692307692,
+                "false_missing_rate": 0.2,
+                "balanced_accuracy": 0.7571428571428572,
+                "tp": 5,
+                "fp": 1,
+                "fn": 2
+              },
+              "sweater": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "tp": 0,
+                "fp": 0,
+                "fn": 1
+              },
+              "jacket": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "tp": 0,
+                "fp": 0,
+                "fn": 0
+              },
+              "socks": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "tp": 0,
+                "fp": 0,
+                "fn": 0
+              },
+              "underwear": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "tp": 0,
+                "fp": 0,
+                "fn": 0
+              },
+              "shoes": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_missing_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "tp": 0,
+                "fp": 0,
+                "fn": 0
+              }
+            },
+            "groups": {
+              "kit_id": {
+                "session1": {
+                  "photos": 12,
+                  "precision": 0.8333333333333334,
+                  "recall": 0.38461538461538464,
+                  "f1": 0.5263157894736842,
+                  "false_missing_rate": 0.014084507042253521,
+                  "balanced_accuracy": 0.6852654387865655,
+                  "per_item": {
+                    "t_shirt": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 5
+                    },
+                    "trousers": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "shorts": {
+                      "precision": 0.8333333333333334,
+                      "recall": 0.7142857142857143,
+                      "f1": 0.7692307692307692,
+                      "false_missing_rate": 0.2,
+                      "balanced_accuracy": 0.7571428571428572,
+                      "tp": 5,
+                      "fp": 1,
+                      "fn": 2
+                    },
+                    "sweater": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 1
+                    },
+                    "jacket": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "socks": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "underwear": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "shoes": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    }
+                  }
+                }
+              },
+              "arrangement": {
+                "flat": {
+                  "photos": 2,
+                  "precision": 0.5,
+                  "recall": 0.3333333333333333,
+                  "f1": 0.4,
+                  "false_missing_rate": 0.09090909090909091,
+                  "balanced_accuracy": 0.6212121212121212,
+                  "per_item": {
+                    "t_shirt": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 1
+                    },
+                    "trousers": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "shorts": {
+                      "precision": 0.5,
+                      "recall": 1.0,
+                      "f1": 0.6666666666666666,
+                      "false_missing_rate": 1.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 1,
+                      "fp": 1,
+                      "fn": 0
+                    },
+                    "sweater": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 1
+                    },
+                    "jacket": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "socks": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "underwear": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "shoes": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    }
+                  }
+                },
+                "overlap": {
+                  "photos": 10,
+                  "precision": 1.0,
+                  "recall": 0.4,
+                  "f1": 0.5714285714285714,
+                  "false_missing_rate": 0.0,
+                  "balanced_accuracy": 0.7,
+                  "per_item": {
+                    "t_shirt": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 4
+                    },
+                    "trousers": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "shorts": {
+                      "precision": 1.0,
+                      "recall": 0.6666666666666666,
+                      "f1": 0.8,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.8333333333333333,
+                      "tp": 4,
+                      "fp": 0,
+                      "fn": 2
+                    },
+                    "sweater": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "jacket": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "socks": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "underwear": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    },
+                    "shoes": {
+                      "precision": 0.0,
+                      "recall": 0.0,
+                      "f1": 0.0,
+                      "false_missing_rate": 0.0,
+                      "balanced_accuracy": 0.5,
+                      "tp": 0,
+                      "fp": 0,
+                      "fn": 0
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "mean": {
+          "macro_precision": 0.1246031746031746,
+          "macro_recall": 0.13214285714285715,
+          "macro_f1": 0.12707929325576384,
+          "macro_false_missing_rate": 0.05357142857142857,
+          "macro_balanced_accuracy": 0.5392857142857143,
+          "micro_precision": 0.7857142857142857,
+          "micro_recall": 0.5384615384615384,
+          "micro_f1": 0.6135338345864662,
+          "micro_false_missing_rate": 0.03286384976525821,
+          "micro_balanced_accuracy": 0.7527988443481402,
+          "photos_all_correct": 0.38888888888888884,
+          "photos_with_false_alarm": 0.19444444444444445
+        },
+        "std": {
+          "macro_precision": 0.026824633688778726,
+          "macro_recall": 0.04853289788247503,
+          "macro_f1": 0.03624350943040677,
+          "macro_false_missing_rate": 0.04040610178208843,
+          "macro_balanced_accuracy": 0.005257000515671331,
+          "micro_precision": 0.0847387162859628,
+          "micro_recall": 0.16617283842071437,
+          "micro_f1": 0.07733281609347326,
+          "micro_false_missing_rate": 0.02655800117132573,
+          "micro_balanced_accuracy": 0.07009163770724346,
+          "photos_all_correct": 0.07856742013183862,
+          "photos_with_false_alarm": 0.15713484026367724
+        }
+      }
+    }
+  }
+}

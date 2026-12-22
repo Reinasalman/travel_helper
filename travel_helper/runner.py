@@ -88,10 +88,16 @@ def build_data(config: dict) -> PackedClothesDataset:
         frame = load_manifest(manifest_path)
     elif mode == "csv":
         frame = load_manifest(_resolve(spec["manifest"]))
+        # Extra photos (for example a public data set) only ever join the training split.
+        for extra in spec.get("extra_train", []):
+            more = load_manifest(_resolve(extra["manifest"]))
+            more["image_path"] = [str(_resolve(extra["root"]) / p) for p in more["image_path"]]
+            more["split"] = "train"
+            frame = pd.concat([frame, more], ignore_index=True)
         taken = np.array([(root / path).exists() for path in frame["image_path"]], dtype=bool)
         if not taken.any():
             raise FileNotFoundError(f"none of the {len(frame)} listed photos are in {root}")
-        frame = frame[taken]
+        frame = frame[taken].reset_index(drop=True)
     else:
         raise ValueError(f"unknown dataset mode: {mode!r}")
     return PackedClothesDataset(frame, root=root, image_size=image_size)

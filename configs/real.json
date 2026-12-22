@@ -10,7 +10,23 @@
     "mode": "csv",
     "root": "data/photos",
     "manifest": "data/photos/index.csv",
-    "image_size": 224
+    "image_size": 224,
+    "extra_train": [
+      {
+        "manifest": "data/external/subset/index.csv",
+        "root": "data/external/subset"
+      }
+    ],
+    "packing_list": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      1
+    ]
   },
   "models": [
     {
@@ -30,16 +46,16 @@
       "phases": [
         {
           "name": "head",
-          "epochs": 15,
+          "epochs": 8,
           "lr": 0.001
         },
         {
           "name": "last_block",
-          "epochs": 30,
+          "epochs": 12,
           "lr": 0.0001
         }
       ],
-      "patience": 5,
+      "patience": 4,
       "batch_size": 16,
       "weight_decay": 0.0001,
       "augment": true,
@@ -52,45 +68,22 @@
       "phases": [
         {
           "name": "head",
-          "epochs": 15,
+          "epochs": 8,
           "lr": 0.001
         },
         {
           "name": "last_block",
-          "epochs": 30,
+          "epochs": 12,
           "lr": 0.0001
         }
       ],
-      "patience": 5,
+      "patience": 4,
       "batch_size": 16,
       "weight_decay": 0.0001,
       "augment": true,
-      "label": "cnn_flat_only",
-      "train_subset": "flat",
-      "quarter_turns": false
-    },
-    {
-      "name": "packed_cnn",
-      "backbone": "resnet18",
-      "phases": [
-        {
-          "name": "head",
-          "epochs": 15,
-          "lr": 0.001
-        },
-        {
-          "name": "last_block",
-          "epochs": 30,
-          "lr": 0.0001
-        }
-      ],
-      "patience": 5,
-      "batch_size": 16,
-      "weight_decay": 0.0001,
-      "augment": true,
-      "label": "cnn_mixed_same_size",
-      "train_subset": "mixed_same_size",
-      "quarter_turns": false
+      "label": "cnn_own_photos_only",
+      "quarter_turns": false,
+      "train_subset": "own_only"
     }
   ],
   "eval": {
