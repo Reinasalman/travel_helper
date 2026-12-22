@@ -100,8 +100,10 @@ h1 em{font-style:normal;color:var(--gold)}
 @keyframes drift{to{transform:translateX(24px)}}
 .wave{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:90px;display:block;z-index:1}
 @media(max-width:820px){
- .hero-grid{grid-template-columns:1fr;padding-bottom:120px}
- .scene{max-height:190px;order:-1;margin-bottom:-8px}
+ .hero-grid{grid-template-columns:1fr;padding-bottom:110px}
+ .scene{max-height:120px;order:-1;margin-bottom:-8px}
+ .kicker,.trust{display:none}
+ h1{font-size:30px;margin:6px 0 8px}
  .cta-link{display:none}}
 
 /* ---------- layout ---------- */
@@ -125,7 +127,8 @@ main>*{min-width:0}
 @media(min-width:821px){.photo{aspect-ratio:16/9;max-height:250px}}
 .change{position:absolute;right:10px;bottom:10px;display:none;align-items:center;gap:6px;min-height:40px;padding:6px 14px;
  border-radius:999px;border:0;background:rgba(6,47,66,.82);color:#fff;font-weight:600;cursor:pointer}
-.photo.has .change{display:inline-flex}
+.photo-wrap{position:relative}
+.photo-wrap.has .change{display:inline-flex}
 .photo.has{border:0;background:#22323b}
 .photo img{width:100%;height:100%;object-fit:cover;display:block}
 .photo img[hidden],.empty-photo[hidden]{display:none}
@@ -204,6 +207,7 @@ main>*{min-width:0}
 .ring{width:96px;height:96px}
 .ring circle{fill:none;stroke-width:10}
 .ring .track{stroke:#efe5d4}
+.pass.bad .ring .fill{stroke:#c77a1c}
 .ring .fill{stroke:var(--good);stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%;
  transition:stroke-dashoffset .9s ease}
 .ring text{font:800 22px "Segoe UI",system-ui,sans-serif;fill:var(--ink)}
@@ -319,6 +323,7 @@ footer{max-width:1120px;margin:0 auto;padding:8px 20px 34px;color:var(--muted);f
 <main>
  <section class="card" id="suitcase" aria-labelledby="h-photo">
   <h2 id="h-photo"><span class="num">1</span>Photo of your open suitcase</h2>
+  <div class="photo-wrap" id="photo-wrap">
   <div class="photo" id="photo" role="button" tabindex="0" aria-label="Add a photo of your bag">
    <div class="empty-photo" id="empty-photo">
     <svg aria-hidden="true"><use href="#i-camera"/></svg>
@@ -327,7 +332,8 @@ footer{max-width:1120px;margin:0 auto;padding:8px 20px 34px;color:var(--muted);f
    </div>
    <img id="preview" alt="Your suitcase photo" hidden>
    <div class="scan" aria-hidden="true"></div>
-   <button class="change" type="button" id="change"><svg width="16" height="16" aria-hidden="true"><use href="#i-image"/></svg>Change photo</button>
+  </div>
+  <button class="change" type="button" id="change"><svg width="16" height="16" aria-hidden="true"><use href="#i-image"/></svg>Change photo</button>
   </div>
   <div class="photo-actions">
    <button class="btn-soft" type="button" id="take"><svg aria-hidden="true"><use href="#i-camera"/></svg>Take photo</button>
@@ -357,7 +363,8 @@ footer{max-width:1120px;margin:0 auto;padding:8px 20px 34px;color:var(--muted);f
  <section class="card pass idle" id="pass" aria-labelledby="h-result">
   <div class="pass-head"><h2 id="h-result" tabindex="-1"><span class="num">3</span>Your packing pass</h2><span class="pass-code" id="pass-code" aria-hidden="true">TRV · 8 ITEMS</span></div>
   <div class="perf" aria-hidden="true"></div>
-  <div class="pass-body" id="result" aria-live="polite">
+  <p class="sr" id="status" role="status"></p>
+  <div class="pass-body" id="result">
    <div class="waiting">
     <div>Your result appears here: what's packed, and what you still need to add.</div>
     <div class="sample" aria-hidden="true"><small>Preview · not a real result</small><b>Still to pack: socks, shoes</b><br>6 of 8 packed</div>
@@ -394,7 +401,7 @@ $('all').onclick=()=>{boxes().forEach(b=>b.checked=true);document.querySelector(
 $('none').onclick=()=>{boxes().forEach(b=>b.checked=false);trip='custom';document.querySelectorAll('.trip').forEach(x=>x.setAttribute('aria-pressed','false'));refresh()};
 $('take').onclick=()=>$('file-camera').click();
 const openPicker=()=>{if(!chosenFile) $('file-pick').click()};
-photo.addEventListener('click',e=>{if(e.target.closest('#change')) return; openPicker()});
+photo.addEventListener('click',openPicker);
 photo.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();chosenFile?$('file-pick').click():openPicker()}});
 $('change').onclick=e=>{e.stopPropagation();$('file-pick').click()};
 ['dragenter','dragover'].forEach(ev=>photo.addEventListener(ev,e=>{e.preventDefault();photo.classList.add('drag')}));
@@ -402,7 +409,7 @@ $('change').onclick=e=>{e.stopPropagation();$('file-pick').click()};
 photo.addEventListener('drop',e=>{const f=e.dataTransfer.files[0]; if(f&&f.type.startsWith('image/')) usePhoto(f)});
 function usePhoto(f){
  chosenFile=f; preview.src=URL.createObjectURL(f); preview.hidden=false;
- $('empty-photo').hidden=true; photo.classList.add('has'); photo.setAttribute('aria-label','Your suitcase photo'); refresh();
+ $('empty-photo').hidden=true; photo.classList.add('has'); $('photo-wrap').classList.add('has'); photo.setAttribute('aria-label','Your suitcase photo'); refresh();
 }
 const TRIPS={all:items.map(i=>i[0]),beach:['t_shirt','shorts','underwear','shoes'],
  city:['t_shirt','trousers','sweater','socks','underwear','shoes'],
@@ -418,7 +425,7 @@ document.querySelectorAll('.trip').forEach(b=>b.onclick=()=>{
 const EMPTY=result.innerHTML;
 function reset(){
  chosenFile=null; preview.hidden=true; preview.removeAttribute('src'); $('empty-photo').hidden=false;
- photo.classList.remove('has'); for(const i of [$('file-camera'),$('file-pick')]) i.value='';
+ photo.classList.remove('has'); $('photo-wrap').classList.remove('has'); for(const i of [$('file-camera'),$('file-pick')]) i.value='';
  result.innerHTML=EMPTY; $('pass').className='card pass idle'; refresh(); $('suitcase').scrollIntoView({behavior:'smooth'}); photo.focus({preventScroll:true});
 }
 $('pick').onclick=()=>$('file-pick').click();
@@ -451,6 +458,7 @@ function render(){
  const stub=`<div class="stub"><span>TRIP · ${esc(TRIP_NAMES[trip].toUpperCase())}<br>GATE <span class="gate ${missing.length?'bad':'ok'}">${missing.length?'HOLD':'READY'}</span></span><span class="barcode" aria-hidden="true"></span></div>`;
  const missingText=missing.length?'Still to pack: '+missing.map(i=>i.item).join(', '):'Everything is packed.';
  const first=!result.querySelector('.summary');
+ $('status').textContent=missing.length?`${missing.length} still to pack: ${missing.map(i=>i.item).join(', ')}`:'Everything is packed';
  $('pass').className='card pass '+(missing.length?'bad':'ok');
  result.innerHTML=`<div class="summary">${ring(packed.length,onList.length)}<div>${head}</div></div>`
   +`<div class="actions"><button class="btn-soft btn-main" type="button" id="copy">${missing.length?"Copy what's missing":"Copy result"}</button><button class="btn-soft" type="button" id="again">New check</button></div>`
