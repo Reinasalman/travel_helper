@@ -135,13 +135,12 @@ def test_cnn_trains_saves_and_reloads(tmp_path):
     checkpoint = tmp_path / "cnn.pt"
     detector = PackedClothesCNN(
         epochs=2, batch_size=8, lr=0.01, image_size=16, seed=0,
-        checkpoint_path=checkpoint,
     )
     detector.fit(
         images[:16], labels[:16], val_images=images[16:], val_labels=labels[16:]
     )
     assert len(detector.history) == 2
-    assert checkpoint.exists()
+    detector.save(checkpoint)
 
     probabilities = detector.predict_proba(images[16:])
     assert probabilities.shape == (8, NUM_ITEMS)
@@ -199,8 +198,8 @@ def test_runner_end_to_end_smoke(tmp_path):
 
     report = run(config)
 
-    assert set(report["results"]) == {"color_histogram", "packed_cnn"}
-    for result in report["results"].values():
+    assert set(report["test"]["results"]) == {"color_histogram", "packed_cnn"}
+    for result in report["test"]["results"].values():
         assert len(result["seeds"]) == 2
         assert 0.0 <= result["mean"]["macro_recall"] <= 1.0
     assert (tmp_path / "results.json").exists()

@@ -1,164 +1,187 @@
 # Travel Helper
 
-## Project Overview
+Travel Helper takes one photo of packed clothes and a packing list, and says which
+items are **missing**. It knows eight items: `t_shirt, trousers, shorts, sweater,
+jacket, socks, underwear, shoes`.
 
-Travel Helper takes a single photo of packed clothes and a fixed 8-item packing
-list (`t_shirt, trousers, shorts, sweater, jacket, socks, underwear, shoes`) and
-predicts which list items are **missing** from the photo. It is framed as an
-8-way multi-label presence/absence problem: an item is missing when it is on the
-list but not detected as present, i.e. `packing_list & (1 - y_pred)`.
+Public clothing data sets mostly show one garment, alone or worn. Here the clothes are
+packed: folded, rolled and partly covering each other, in photos we take ourselves.
 
-```
-packing list:  t_shirt, trousers, shorts, sweater, jacket, socks, underwear, shoes
-photo  ->  present/absent per item  ->  Missing: socks, shoes
-```
+## Status
 
-## What's Done
+| Part | State |
+| --- | --- |
+| Pipeline, tests, demo | working on synthetic images |
+| Real photos | **not taken yet**: follow "Real photos" below |
+| Real results, error analysis | need the photos |
 
-- Python 3.12 `.venv` set up with CPU-only PyTorch (`torch 2.16.0+cpu`) and pinned deps in `requirements.txt`.
-- OOP design: abstract `ClothingDetector(ABC)` with two interchangeable subclasses —
-  `ColorHistogramDetector` (RGB+HSV histograms + per-item logistic regression) and
-  `PackedClothesCNN` (PyTorch backbone + multi-label head, `BCEWithLogitsLoss`,
-  per-epoch validation tracking, best-checkpoint saving).
-- JSON-config-driven runner (`travel_helper/runner.py`) — no experiment logic in the CLI.
-- 3-seed smoke run on synthetic data with mean ± std logging
-  (`configs/smoke.json`): `color_histogram` macro-F1 **0.870 ± 0.011**,
-  `packed_cnn` macro-F1 **0.906 ± 0.008**.
-- 7/7 passing `pytest` tests covering missing-item math, detector interface/copy
-  safety, dataset/model shapes, CNN save/reload, threshold tuning, and the full runner.
-- Working `demo/app.py` CLI that loads a checkpoint and prints `Missing: ...`.
+Synthetic results (`configs/smoke.json`, kit-level split, mean ± std over 3 seeds):
 
-## How to Run
+| Model | Missing-item recall | False-missing rate | Balanced accuracy |
+| --- | --- | --- | --- |
+| Colour histogram | 0.838 ± 0.000 | 0.157 ± 0.000 | 0.840 ± 0.000 |
+| Small CNN | 0.826 ± 0.114 | 0.080 ± 0.028 | 0.873 ± 0.051 |
+| Always "missing" | 1.000 | 1.000 | 0.500 |
 
-All commands are Windows PowerShell, run from the repository root.
+These images are coloured rectangles. They check the code and say nothing about real clothes.
+Each item has its own colour there, which is ideal for a colour histogram; the main model for
+real photos is the pretrained ResNet-18 described under "Models".
+
+## Install
+
+Windows PowerShell, Python 3.12, from the repository root:
 
 ```powershell
-# 1. create the venv and install dependencies
 py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+.\.venv\Scripts\python.exe -m pip install torch==2.16.0 torchvision==0.29.2 --index-url https://download.pytorch.org/whl/cpu
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
 
-# 2. run the tests
+Everything runs on a laptop CPU. An NVIDIA GPU is used automatically when a CUDA build of
+PyTorch is installed. The first real-photo run downloads the ResNet-18 weights (45 MB).
+
+## Run
+
+```powershell
+# tests
 .\.venv\Scripts\python.exe -m pytest -q
 
-# 3. run the full smoke experiment (synthetic data, 3 seeds)
+# the whole experiment on synthetic images
 .\.venv\Scripts\python.exe -m travel_helper.runner --config configs\smoke.json
 
-# 4. run the demo against a saved checkpoint
+# demo on a synthetic image, with the correct answer
 .\.venv\Scripts\python.exe demo\app.py --checkpoint results\checkpoints\packed_cnn_s0.pt
 ```
 
-Inspect a real photo and override the packing list:
+## Real photos
+
+Count your clothes first: the plan fixes the split and cannot change afterwards. Eight kits
+need 64 different items, six kits need 48. More kits with fewer photos each are better than
+fewer kits with more photos, because the models must learn clothes, not one shirt.
+
+A **kit** is one of each of the eight items. No garment belongs to two kits, and socks
+and shoes count as one pair. All photos of a kit are in the same split, so the models
+are tested on garments they have never seen.
+
+**1. Plan.** Six kits from known owners and two from an owner who never appears in training:
 
 ```powershell
-.\.venv\Scripts\python.exe demo\app.py --checkpoint results\checkpoints\packed_cnn_s0.pt --image path\to\photo.jpg --items t_shirt,trousers,socks,shoes
+.\.venv\Scripts\python.exe -m travel_helper.shotlist plan --known-kits 6 --unseen-kits 2 --photos-per-kit 24
 ```
 
-## What's Left To Do
+This writes `data/photos/index.csv` (labels, split and conditions) and
+`data/photos/shot_sheet.html`, the checklist to follow. With six kits, use
+`--known-kits 5 --unseen-kits 1 --val-kits 1 --test-kits 2 --photos-per-kit 24`.
 
-- [ ] Collect and label real phone photos of packed clothes in `data/`.
-- [ ] Create a train/val/test manifest CSV (`image_path` + the 8 label columns, fixed seed).
-- [ ] Run the real 3-seed experiments and report missing-item precision/recall.
-- [ ] Do a 10-image error analysis and save `results/` plots.
-- [ ] Complete `DATASHEET.md` and the final PDF report.
+**2. Shoot.** Follow the sheet in order, one photo per line: all kits in daylight, then all
+kits by lamp. Retake a photo if someone could not name every item from it, and delete the bad
+one at once. Do one kit and import it before shooting the others. iPhone users: Settings > Camera > Formats > Most
+Compatible, so that photos are JPEG.
 
-## Repository Layout
+**3. Import** each kit and light from its own folder. Photos are matched in the order they
+were taken, so the number must be exact. The copies are resized and carry no location or
+other metadata. Then open `data/photos/check_kit1.html` and compare photos and labels:
+
+```powershell
+.\.venv\Scripts\python.exe -m travel_helper.shotlist import --kit kit1 --light daylight --folder C:\path\to\kit1_daylight
+.\.venv\Scripts\python.exe -m travel_helper.shotlist check
+```
+
+**4. Train and compare on validation**, as often as needed. Photos not taken yet are skipped:
+
+```powershell
+.\.venv\Scripts\python.exe -m travel_helper.runner --config configs\real.json
+```
+
+**5. Test once**, when every setting is fixed. A run with missing test photos, or a second
+final run on the same photos, is refused:
+
+```powershell
+.\.venv\Scripts\python.exe -m travel_helper.runner --config configs\real.json --final
+```
+
+This writes `results/real_final.json` and one `results/real_final_errors_<model>.csv` per
+model: every wrong item, most confident first, with an empty `likely_cause` column to fill in.
+
+**6. Figures and demo:**
+
+```powershell
+.\.venv\Scripts\python.exe -m travel_helper.plots --config configs\real.json --report results\real_final.json
+.\.venv\Scripts\python.exe demo\app.py --checkpoint results\checkpoints\cnn_s0.pt --image photo.jpg --items t_shirt,socks,shoes --save answer.png
+```
+
+**Web demo:** take or upload a photo and tick the trip list in a browser page:
+
+```powershell
+.\.venv\Scripts\python.exe demo\web.py --checkpoint results\checkpoints\cnn_s0.pt
+```
+
+Then open http://localhost:8000. To use a phone on the same Wi-Fi, add `--host 0.0.0.0` and open
+`http://<this computer's address>:8000` on the phone. Windows may ask to allow Python through the firewall.
+
+## Models
+
+All detectors share the interface of the abstract class `ClothingDetector` and are chosen
+by name in the JSON config.
+
+| Config label | Class | What learns |
+| --- | --- | --- |
+| `baseline` | `FrozenFeatureDetector` | a logistic regression per item on frozen ResNet-18 features |
+| `cnn` | `PackedClothesCNN` | a new head on ResNet-18, then the head and the last block |
+| `cnn_flat_only`, `cnn_mixed_same_size` | `PackedClothesCNN` | the same, on equally many flat or mixed photos (ablation) |
+| `color_histogram` | `ColorHistogramDetector` | a logistic regression per item on colour histograms (synthetic data) |
+
+The baseline's regularisation is chosen on validation, like the network's best epoch.
+`quarter_turns` in the config also trains on photos turned by 90 degrees. It is off; if clothes
+lie in every direction in the photos, compare both settings on validation.
+
+## Evaluation
+
+An item is missing when it is on the list but not detected:
+`predicted_missing = packing_list & (1 - y_pred)`.
+
+* **Goal, from the proposal:** missing-item recall of at least 0.80 and at least 15 points
+  above the baseline, averaged over the items and over 3 seeds.
+* Recall alone can be gamed: calling everything missing scores 1.00. The false-missing
+  rate (present items wrongly flagged), balanced accuracy and the scores of that trivial
+  answer are therefore always reported.
+* On real photos every model gets one threshold, tuned for balanced accuracy on validation. One
+  per item would fit the one or two validation garments of that item. The synthetic images have
+  no garments, so each item has its own threshold there.
+* The share of photos that are entirely right, and of photos with at least one false alarm, show
+  what a traveller would notice.
+* Scores are also given per item, per kit, per item within a kit, and per arrangement.
+* The split is fixed. Seeds only change the training.
+
+## Layout
 
 ```
 travel_helper/
-  dataset.py     # manifest loading, PackedClothesDataset, synthetic smoke generator
-  detector.py    # ClothingDetector ABC + ColorHistogramDetector + PackedClothesCNN
-  models.py      # SmallConvNet backbone and build_model factory
-  evaluator.py   # missing-item metrics, validation-only threshold tuning
-  runner.py      # config-driven experiment orchestration
-  utils.py       # deterministic seeding
-configs/
-  smoke.json     # runnable end-to-end configuration
-tests/
-  test_pipeline.py
-demo/
-  app.py         # load a checkpoint, print "Missing: ..."
-results/         # generated datasets, checkpoints and metric reports (git-ignored)
-README.md
-DATASHEET.md
-requirements.txt
+  shotlist.py    plan the photos, import them from the phone
+  splits.py      kit-level split, ablation subsets
+  dataset.py     manifest, photo loading, synthetic images
+  models.py      small CNN and pretrained ResNet-18
+  detector.py    ClothingDetector and its three implementations
+  evaluator.py   missing-item metrics, threshold tuning
+  runner.py      experiments described by a JSON config
+  plots.py       data figures and loss curves
+configs/         one JSON file per experiment
+demo/app.py      photo in, missing items out (command line)
+demo/web.py      the same in a browser page
+tests/           pytest tests
+results/         tables and figures (checkpoints stay local)
 ```
 
-## Configuration
+## Limitations
 
-A run is fully described by a JSON file (see [`configs/smoke.json`](configs/smoke.json)):
-
-| Key | Meaning |
-| --- | --- |
-| `seed` | Base seed used for data generation and default split. |
-| `seeds` | List of seeds; results are reported as mean ± std across them. |
-| `dataset.mode` | `smoke` (synthetic) or `csv` (real photo manifest). |
-| `dataset.root` | Directory for smoke data / manifest root. |
-| `dataset.image_size` | Photos are resized to `image_size × image_size`. |
-| `dataset.val_frac` / `test_frac` | Validation / test fractions (rest is train). |
-| `models` | List of detector entries (see below). |
-| `eval.metric` | Metric maximised during threshold tuning (`precision`/`recall`/`f1`). |
-| `eval.threshold_grid` | Candidate thresholds searched per item on the validation split. |
-| `output` | Where the JSON report (and `checkpoints/`) is written. |
-
-Detector entries:
-
-* `{"name": "color_histogram", "bins": 8, "hsv_bins": 8, "C": 1.0}`
-* `{"name": "packed_cnn", "backbone": "small_cnn", "epochs": 6, "lr": 0.01, "batch_size": 16}`
-
-## Design Notes (Rubric Mapping)
-
-**OOP design.** `ClothingDetector` is an `ABC` that owns the protected attributes
-`_num_classes` and `_thresholds`. Getters return defensive copies (`thresholds`
-returns a fresh array, `history` a fresh list), and `predict` is a concrete
-method built on the abstract `predict_proba`. The two subclasses share that
-interface and are selected purely from config.
-
-**Missing-item evaluation.** An item is missing when it is on the list but not
-predicted present:
-
-```
-predicted_missing = packing_list & (1 - y_pred)
-actual_missing    = packing_list & (1 - y_true)
-```
-
-Precision/recall/F1 are computed from these masks in
-[`evaluator.py`](travel_helper/evaluator.py). Thresholds are tuned on the
-**validation** split only; the test split is touched once, in a single pass, and
-every number is reported as mean ± std over the configured seeds.
-
-**Code health.** Fixed seeds across Python/NumPy/PyTorch, the package layout
-above, and `pytest` tests covering the missing-item math, the detector
-interface / copy safety, and dataset/model shapes.
-
-## Real Photos
-
-The capture step should write a CSV manifest with `image_path` plus the eight 0/1
-label columns (order given by `CLASS_NAMES`), then run with:
-
-```json
-{"dataset": {"mode": "csv", "manifest": "data/photos/index.csv", "root": "data/photos"}}
-```
-
-`load_manifest` validates the required columns for you.
-
-## Known Limitations
-
-* The smoke images are synthetic colour patches, not real photos; they exercise
-  the pipeline, not real-world accuracy.
-* `PackedClothesCNN` uses the validation split both for early stopping and for
-  threshold tuning, so its test scores are mildly optimistic. A three-way
-  val/tune split would remove this; it is left out to keep the pipeline small.
-* The demo loads only CNN checkpoints; the histogram baseline is exercised via
-  the runner and tests.
+* Few garments per item are tested, so a score describes those garments, not all clothes.
+* The standard deviation covers training randomness only, and the baseline has none.
+* Validation photos are used both to choose the best epoch and to tune thresholds.
+* Every kit is photographed on the same backgrounds.
 
 ## References
 
-* PyTorch, *Transfer learning for computer vision* —
-  https://pytorch.org/tutorials/beginner/transfer_learning_tutorial.html
-* PyTorch, `BCEWithLogitsLoss` —
-  https://pytorch.org/docs/stable/generated/torch.nn.BCEWithLogitsLoss.html
-* PyTorch, *Reproducibility* —
-  https://pytorch.org/docs/stable/notes/randomness.html
-* scikit-learn, `LogisticRegression` —
-  https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html
+* PyTorch, *Transfer learning for computer vision*: https://pytorch.org/tutorials/beginner/transfer_learning_tutorial.html
+* torchvision, ResNet-18 ImageNet weights: https://pytorch.org/vision/stable/models/generated/torchvision.models.resnet18.html
+* PyTorch, *Reproducibility*: https://pytorch.org/docs/stable/notes/randomness.html
+* scikit-learn, `LogisticRegression`: https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html

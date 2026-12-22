@@ -7,7 +7,10 @@ An item is *missing* when it is on the packing list but not present in the photo
     predicted_missing = packing_list & (1 - y_pred)
     actual_missing    = packing_list & (1 - y_true)
 
-Precision and recall are computed directly from those two masks.
+Precision and recall are computed directly from those two masks. Recall alone is
+easy to game (calling everything missing scores 1.0), so it is always reported
+with the *false-missing rate* -- the share of present items wrongly flagged --
+and with balanced accuracy, the mean of recall and ``1 - false-missing rate``.
 """
 
 from __future__ import annotations
@@ -56,19 +59,6 @@ def _safe_divide(numerator, denominator) -> np.ndarray:
     )
 
 
-def _class_prf(packing, truth, predicted_present) -> tuple[float, float, float]:
-    """Precision/recall/F1 for a single class (1-D boolean arrays)."""
-    predicted_missing = packing & ~predicted_present
-    actual_missing = packing & ~truth
-    tp = int(np.sum(predicted_missing & actual_missing))
-    fp = int(np.sum(predicted_missing & ~actual_missing))
-    fn = int(np.sum(actual_missing & ~predicted_missing))
-    precision = tp / (tp + fp) if tp + fp else 0.0
-    recall = tp / (tp + fn) if tp + fn else 0.0
-    f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
-    return precision, recall, f1
-
-
 def missing_item_metrics(
     packing_list, y_true, y_pred, *, class_names: Sequence[str] | None = None
 ) -> dict:
@@ -86,26 +76,36 @@ def missing_item_metrics(
     recall = _safe_divide(tp, tp + fn)
     f1 = _safe_divide(2 * precision * recall, precision + recall)
 
+    packing = np.broadcast_to(_as_2d(packing_list), _as_2d(y_true).shape)
+    n_present = np.sum(packing & _as_2d(y_true), axis=0)
+    false_missing = _safe_divide(fp, n_present)
+
     total_tp, total_fp, total_fn = int(tp.sum()), int(fp.sum()), int(fn.sum())
     metrics: dict = {
         "micro": {
             "precision": float(_safe_divide(total_tp, total_tp + total_fp)),
             "recall": float(_safe_divide(total_tp, total_tp + total_fn)),
             "f1": float(_safe_divide(2 * total_tp, 2 * total_tp + total_fp + total_fn)),
+            "false_missing_rate": float(_safe_divide(total_fp, n_present.sum())),
         },
         "macro": {
             "precision": float(precision.mean()),
             "recall": float(recall.mean()),
             "f1": float(f1.mean()),
+            "false_missing_rate": float(false_missing.mean()),
         },
         "support": total_tp + total_fn,  # number of truly-missing items
     }
+    for scores in (metrics["micro"], metrics["macro"]):
+        scores["balanced_accuracy"] = (scores["recall"] + 1.0 - scores["false_missing_rate"]) / 2
     if class_names is not None:
         metrics["per_class"] = {
             name: {
                 "precision": float(precision[index]),
                 "recall": float(recall[index]),
                 "f1": float(f1[index]),
+                "false_missing_rate": float(false_missing[index]),
+                "balanced_accuracy": float((recall[index] + 1 - false_missing[index]) / 2),
                 "tp": int(tp[index]),
                 "fp": int(fp[index]),
                 "fn": int(fn[index]),
@@ -121,49 +121,45 @@ def tune_thresholds(
     val_proba,
     *,
     grid: Sequence[float] | None = None,
-    metric: str = "f1",
+    metric: str = "balanced_accuracy",
+    shared: bool = False,
 ) -> np.ndarray:
-    """Choose a per-class decision threshold using the *validation* split.
+    """Choose decision thresholds on the *validation* split.
 
-    For each class, the threshold in ``grid`` that maximises ``metric`` on the
-    validation predictions is selected. Ties are broken in favour of the higher
-    recall, then the lower threshold (a conservative choice that flags more items
-    as missing).
+    For each item, the threshold in ``grid`` with the best ``metric`` is kept.
+    Several thresholds often tie on a small validation set; the middle one is
+    used because it is the least sensitive to small probability changes. With
+    ``shared=True`` a single threshold is tuned on the mean over items, which is
+    safer when the validation set holds only one garment per item.
 
     Returns
     -------
     np.ndarray
         ``(num_classes,)`` thresholds.
     """
-    if metric not in {"precision", "recall", "f1"}:
-        raise ValueError("metric must be one of {'precision', 'recall', 'f1'}")
-    if grid is None:
-        grid = np.linspace(0.05, 0.95, 19)
-
+    if metric not in {"precision", "recall", "f1", "balanced_accuracy"}:
+        raise ValueError(f"unknown tuning metric: {metric!r}")
+    grid = np.linspace(0.05, 0.95, 19) if grid is None else np.asarray(grid, dtype=np.float64)
     truth = _as_2d(y_true)
-    probabilities = np.asarray(val_proba, dtype=np.float64)
-    if probabilities.ndim == 1:
-        probabilities = probabilities[None, :]
+    probabilities = np.atleast_2d(np.asarray(val_proba, dtype=np.float64))
     if truth.shape != probabilities.shape:
         raise ValueError("y_true and val_proba must share shape (N, C)")
-    packing = np.broadcast_to(_as_2d(packing_list), truth.shape)
 
-    thresholds = np.empty(probabilities.shape[1], dtype=np.float64)
-    for item in range(probabilities.shape[1]):
-        best_key = (-np.inf, -np.inf)  # (metric, recall)
-        chosen = float(np.median(grid))
-        for threshold in np.asarray(grid, dtype=np.float64):
-            predicted_present = probabilities[:, item] >= threshold
-            precision, recall, f1 = _class_prf(
-                packing[:, item], truth[:, item], predicted_present
-            )
-            score = {"precision": precision, "recall": recall, "f1": f1}[metric]
-            key = (score, recall)
-            if key > best_key:  # strict '>' keeps the lowest threshold on ties
-                best_key = key
-                chosen = float(threshold)
-        thresholds[item] = chosen
-    return thresholds
+    names = [str(item) for item in range(truth.shape[1])]
+    scores = np.empty((len(grid), truth.shape[1]))
+    for row, threshold in enumerate(grid):
+        per_class = missing_item_metrics(
+            packing_list, truth, probabilities >= threshold, class_names=names
+        )["per_class"]
+        scores[row] = [per_class[name][metric] for name in names]
+    if shared:
+        scores = np.repeat(scores.mean(axis=1, keepdims=True), truth.shape[1], axis=1)
+
+    chosen = []
+    for column in scores.T:
+        tied = np.flatnonzero(np.isclose(column, column.max()))
+        chosen.append(grid[tied[(len(tied) - 1) // 2]])
+    return np.array(chosen, dtype=np.float64)
 
 
 def aggregate_seeds(
